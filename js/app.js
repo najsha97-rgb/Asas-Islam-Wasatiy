@@ -335,7 +335,7 @@
       <img src="./images/cover-book.png" alt="Kulit Kitab Kalimāt fī al-Wasaṭiyyah" class="hero-cover-img">
       <div>
         <div class="hero-meta-badge">EDISI DIGITAL DWIBAHASA • CETAKAN KE-3 DĀR AL-SYURŪQ (2011M)</div>
-        <h1 class="hero-title">${esc(DATA.title_ms || 'Kata-Kata Mengenai Wasaṭiyyah Islam dan Ciri-Cirinya')}</h1>
+        <h1 class="hero-title">${esc(DATA.title_ms || 'Asas-asas Islam Wasatiy dan Ciri-cirinya')}</h1>
         <div class="hero-title-ar">${esc(formatAr(DATA.title_ar || ''))}</div>
         <div style="font-size:0.9rem;color:var(--text-secondary);">Karya: <strong>${esc(DATA.author || 'Prof. Dr. Yūsuf al-Qaraḍāwī')}</strong></div>
         <div class="hero-stats-row">
@@ -1039,7 +1039,7 @@
         "30. Bersikap seimbang dan kritis terhadap warisan ilmu silam (al-turāth)."
       ];
       body.innerHTML = `
-        <p class="modal-lead">Teras utama buku <em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em> ialah penggarisan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> sebagai pedoman amali umat:</p>
+        <p class="modal-lead">Teras utama buku <em>Asas-asas Islam Wasatiy dan Ciri-cirinya</em> (<em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em>) ialah penggarisan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> sebagai pedoman amali umat:</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">
           ${landmarksSummary.map((item) => `<div style="padding:8px 11px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:0.84rem;">${esc(item)}</div>`).join('')}
         </div>
@@ -1069,7 +1069,7 @@
     if (chap && sub && area) {
       const points = (sub.summary_points || []).map((p, i) => `${i + 1}. ${p}`).join('\n');
       area.value =
-        `🌿 *MUTIARA USRAH: KALIMĀT FĪ AL-WASAṬIYYAH*\n` +
+        `🌿 *MUTIARA USRAH: ASAS-ASAS ISLAM WASATIY DAN CIRI-CIRINYA*\n` +
         `📚 ${chap.number}: ${sub.title} (Hlm. ${sub.page_range})\n` +
         `✍️ Karya: Prof. Dr. Yūsuf al-Qaraḍāwī\n\n` +
         `📝 *Inti Pati Utama:*\n${points}\n\n` +

@@ -2,7 +2,7 @@
 window.WASATIYYAH_DATA = {
   "book_id": "kalimat_al_wasatiyyah",
   "title": "Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah wa Ma‘ālimuhā",
-  "title_ms": "Kata-Kata Mengenai Wasaṭiyyah Islam dan Ciri-Cirinya",
+  "title_ms": "Asas-asas Islam Wasatiy dan Ciri-cirinya",
   "title_ar": "كَلِمَاتٌ فِي الْوَسَطِيَّةِ الْإِسْلَامِيَّةِ وَمَعَالِمُهَا",
   "author": "Prof. Dr. Yūsuf al-Qaraḍāwī",
   "publisher": "Dār al-Syurūq (Cetakan Ke-3, 2011 M)",

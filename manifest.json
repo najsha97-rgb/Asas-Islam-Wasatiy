@@ -1,7 +1,7 @@
 {
-  "name": "Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah | Prof. Dr. Yūsuf al-Qaraḍāwī",
-  "short_name": "Al-Wasaṭiyyah",
-  "description": "Aplikasi Web PWA Dwibahasa (Arab Berbaris Penuh & Bahasa Melayu Akademik): Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah wa Ma‘ālimuhā karya Prof. Dr. Yūsuf al-Qaraḍāwī.",
+  "name": "Asas-asas Islam Wasatiy dan Ciri-cirinya | Prof. Dr. Yūsuf al-Qaraḍāwī",
+  "short_name": "Islam Wasatiy",
+  "description": "Aplikasi Web PWA Dwibahasa (Arab Berbaris Penuh & Bahasa Melayu Akademik): Asas-asas Islam Wasatiy dan Ciri-cirinya (Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah) karya Prof. Dr. Yūsuf al-Qaraḍāwī.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#021912",
