@@ -567,27 +567,110 @@ html[data-theme="light"] .sidebar-credit-pill {
 }
 
 .toc-chapter-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: transparent;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   color: var(--text-main);
   font-family: inherit;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  transition: background-color 0.16s ease;
+  gap: 3px;
+  transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+
+.toc-chapter-btn > span {
+  position: relative;
+  z-index: 2;
+}
+
+.toc-chapter-btn::before,
+.subtopic-head-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center 44%;
+  transition: transform 0.35s var(--ease-out);
+}
+
+:is(.toc-chapter-btn, .subtopic-head-card)[data-book="book03"]::before {
+  background-image: url('../images/bab-r1-masjid.jpg');
+  background-image: image-set(
+    url('../images/bab-r1-masjid.webp') type('image/webp') 1x,
+    url('../images/bab-r1-masjid.jpg') type('image/jpeg') 1x
+  );
+  background-position: center 44%;
+}
+
+:is(.toc-chapter-btn, .subtopic-head-card)[data-book="book05"]::before {
+  background-image: url('../images/bab-r2-masjid.jpg');
+  background-image: image-set(
+    url('../images/bab-r2-masjid.webp') type('image/webp') 1x,
+    url('../images/bab-r2-masjid.jpg') type('image/jpeg') 1x
+  );
+  background-position: center 52%;
+}
+
+.toc-chapter-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    96deg,
+    rgba(8, 16, 13, 0.90) 0%,
+    rgba(10, 22, 18, 0.78) 58%,
+    rgba(10, 22, 18, 0.56) 100%
+  );
+  transition: opacity 0.18s var(--ease-out);
 }
 
 .toc-chapter-btn:hover {
-  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-strong);
+}
+
+.toc-chapter-btn:hover::before {
+  transform: scale(1.03);
+}
+
+.toc-chapter-btn.active {
+  border-color: var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .toc-chapter-btn :is(.toc-chap-num, .toc-chap-title) {
+  text-shadow: 0 1px 6px rgba(4, 10, 8, 0.85);
+}
+
+html[data-theme="light"] .toc-chapter-btn {
+  background: #FFFFFF;
+}
+
+html[data-theme="light"] .toc-chapter-btn::after {
+  background: linear-gradient(
+    96deg,
+    rgba(255, 253, 248, 0.92) 0%,
+    rgba(255, 253, 248, 0.80) 58%,
+    rgba(255, 253, 248, 0.54) 100%
+  );
+}
+
+html[data-theme="light"] .toc-chapter-btn .toc-chap-num {
+  color: var(--gold-soft);
 }
 
 html[data-theme="light"] .toc-chapter-btn:hover {
-  background: rgba(20, 36, 30, 0.04);
+  border-color: var(--border-strong);
 }
 
 .toc-chap-num {
@@ -700,6 +783,7 @@ html[data-theme="light"] .toc-chapter-btn:hover {
 /* Editorial Hero Showcase */
 .hero-cover-card {
   position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 164px 1fr;
   gap: 28px;
@@ -707,19 +791,85 @@ html[data-theme="light"] .toc-chapter-btn:hover {
   padding: 26px 28px;
   margin-bottom: 22px;
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 12% 25%, rgba(62, 207, 155, 0.14), transparent 48%),
-    radial-gradient(circle at 88% 15%, rgba(223, 186, 99, 0.12), transparent 45%),
-    var(--bg-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-lg);
 }
 
+.hero-cover-card > :not(.hero-cover-bg) {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-cover-bg {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center 44%;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.hero-cover-card[data-book="book03"] .hero-cover-bg {
+  background-image: url('../images/hero-r1-dark.jpg?v=1');
+  background-position: center 44%;
+}
+
+.hero-cover-card[data-book="book05"] .hero-cover-bg {
+  background-image: url('../images/hero-r2-dark.jpg?v=1');
+  background-position: center 54%;
+}
+
+.hero-cover-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    96deg,
+    rgba(8, 22, 18, 0.62) 0%,
+    rgba(10, 26, 21, 0.42) 45%,
+    rgba(10, 26, 21, 0.22) 100%
+  );
+}
+
+html[data-theme="dark"] .hero-cover-card :is(.hero-title, .hero-title-ar, .hero-credit-line) {
+  text-shadow: 0 2px 10px rgba(6, 14, 11, 0.78);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes risalahHeroDrift {
+    0% { transform: scale(1.01) translate3d(1%, 0.5%, 0); }
+    100% { transform: scale(1.07) translate3d(-1%, -0.6%, 0); }
+  }
+  .hero-cover-bg {
+    animation: risalahHeroDrift 22s ease-in-out infinite alternate;
+  }
+}
+
 html[data-theme="light"] .hero-cover-card {
-  background:
-    radial-gradient(circle at 12% 25%, rgba(4, 108, 78, 0.06), transparent 48%),
-    radial-gradient(circle at 88% 15%, rgba(148, 106, 24, 0.08), transparent 45%),
-    #FFFFFF;
+  background: #FFFFFF;
+}
+
+html[data-theme="light"] .hero-cover-card[data-book="book03"] .hero-cover-bg {
+  background-image: url('../images/hero-r1-light.jpg?v=1');
+}
+
+html[data-theme="light"] .hero-cover-card[data-book="book05"] .hero-cover-bg {
+  background-image: url('../images/hero-r2-light.jpg?v=1');
+}
+
+html[data-theme="light"] .hero-cover-card::after {
+  background: linear-gradient(
+    96deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.5) 48%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
 }
 
 .hero-cover-img {
@@ -886,12 +1036,54 @@ html[data-theme="light"] .stat-pill {
 
 /* Subtopic Header Card */
 .subtopic-head-card {
-  padding: 22px 26px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px 28px;
   margin-bottom: 18px;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--gold);
+}
+
+.subtopic-head-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.subtopic-head-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(8, 16, 13, 0.88) 0%,
+    rgba(10, 22, 18, 0.68) 50%,
+    rgba(8, 16, 13, 0.84) 100%
+  );
+}
+
+html[data-theme="dark"] .subtopic-head-card :is(.chap-eyebrow, .subtopic-title-ms, .subtopic-title-ar) {
+  text-shadow: 0 2px 10px rgba(4, 10, 8, 0.85);
+}
+
+html[data-theme="light"] .subtopic-head-card {
+  background: #FFFFFF;
+}
+
+html[data-theme="light"] .subtopic-head-card::after {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 253, 248, 0.90) 0%,
+    rgba(255, 253, 248, 0.70) 50%,
+    rgba(255, 253, 248, 0.88) 100%
+  );
+}
+
+html[data-theme="light"] .subtopic-head-card :is(.chap-eyebrow, .subtopic-title-ar) {
+  color: var(--gold-soft);
 }
 
 .chap-eyebrow {
@@ -1169,13 +1361,70 @@ html[data-theme="light"] .reader-card.kind-subheading {
 
 /* ================= EXTRAS VIEWS ================= */
 .section-banner {
-  padding: 24px 26px;
+  position: relative;
+  overflow: hidden;
+  padding: 26px 28px;
   margin-bottom: 20px;
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 90% 20%, rgba(223, 186, 99, 0.1), transparent 50%),
-    var(--bg-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--gold);
+}
+
+.section-banner > * {
+  position: relative;
+  z-index: 2;
+}
+
+.section-banner :is(h2, p) {
+  max-width: min(100%, 66ch);
+}
+
+.section-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('../images/section-portal-masjid.jpg');
+  background-image: image-set(
+    url('../images/section-portal-masjid.webp') type('image/webp') 1x,
+    url('../images/section-portal-masjid.jpg') type('image/jpeg') 1x
+  );
+  background-size: cover;
+  background-position: center 54%;
+  background-repeat: no-repeat;
+}
+
+.section-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    98deg,
+    rgba(8, 16, 13, 0.92) 0%,
+    rgba(10, 22, 18, 0.78) 52%,
+    rgba(10, 22, 18, 0.42) 100%
+  );
+}
+
+html[data-theme="dark"] .section-banner :is(h2, p) {
+  text-shadow: 0 2px 10px rgba(4, 10, 8, 0.85);
+}
+
+html[data-theme="light"] .section-banner {
+  background: #FFFFFF;
+}
+
+html[data-theme="light"] .section-banner::after {
+  background: linear-gradient(
+    98deg,
+    rgba(255, 253, 248, 0.94) 0%,
+    rgba(255, 253, 248, 0.80) 52%,
+    rgba(255, 253, 248, 0.40) 100%
+  );
 }
 
 .section-banner h2 {
@@ -1668,7 +1917,7 @@ html[data-theme="light"] .reader-card.kind-subheading {
   .header-mode-tabs { padding: 0 10px; gap: 2px; }
   .mode-tab { padding: 8px 10px; font-size: 0.76rem; }
   .reader-card { padding: 16px 16px; }
-  .subtopic-head-card { padding: 16px 18px; }
+  .subtopic-head-card, .section-banner { padding: 16px 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1682,5 +1931,16 @@ html[data-theme="light"] .reader-card.kind-subheading {
   .risalah-tab[aria-selected="true"]::after,
   .mode-tab.active::after {
     border-block-end: 3px solid Highlight;
+  }
+  .toc-chapter-btn::before,
+  .toc-chapter-btn::after,
+  .subtopic-head-card::before,
+  .subtopic-head-card::after,
+  .section-banner::before,
+  .section-banner::after {
+    display: none;
+  }
+  .toc-chapter-btn.active {
+    border-color: Highlight;
   }
 }

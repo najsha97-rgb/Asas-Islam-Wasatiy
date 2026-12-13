@@ -160,6 +160,7 @@
 
   function syncBookChrome() {
     const book = BOOKS[state.bookId];
+    document.documentElement.setAttribute('data-book', state.bookId);
     document.title = book.pageTitle;
     document.querySelectorAll('.risalah-tab').forEach((tab) => {
       const isSel = tab.dataset.book === state.bookId;
@@ -377,8 +378,9 @@
 
       if (!matchedSubs.length) return;
 
+      const isActiveChap = ci === state.chapIdx && state.mode === 'layer1';
       html += `<div class="toc-chapter">
-        <button class="toc-chapter-btn" type="button" data-chap="${ci}">
+        <button class="toc-chapter-btn ${isActiveChap ? 'active' : ''}" type="button" data-chap="${ci}" data-book="${esc(state.bookId)}">
           <span class="toc-chap-num">${esc(ch.number)}</span>
           <span class="toc-chap-title">${esc(ch.title)}</span>
         </button>
@@ -472,7 +474,8 @@
     );
     const otherId = state.bookId === 'book03' ? 'book05' : 'book03';
     const otherBook = BOOKS[otherId];
-    return `<section class="hero-cover-card">
+    return `<section class="hero-cover-card" data-book="${esc(state.bookId)}">
+      <div class="hero-cover-bg" aria-hidden="true"></div>
       <img src="${esc(book.cover)}" alt="${esc(book.coverAlt)}" class="hero-cover-img">
       <div>
         <div class="hero-meta-badge">${esc(book.heroBadge)}</div>
@@ -601,7 +604,7 @@
     readerShell.innerHTML =
       (showHero ? renderHeroBanner() : '') +
       renderReaderToolbar() +
-      `<section class="subtopic-head-card">
+      `<section class="subtopic-head-card" data-book="${esc(state.bookId)}">
         <div class="chap-eyebrow">${esc(chap.number)} • ${esc(chap.title)} • Halaman ${esc(sub.page_range)}</div>
         <h2 class="subtopic-title-ms">${esc(sub.title)}</h2>
         <div class="subtopic-title-ar" dir="rtl">${esc(formatAr(sub.title_ar))}</div>

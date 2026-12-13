@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v7';
+const CACHE_NAME = 'kalimat-wasatiyyah-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,16 @@ const ASSETS = [
   './icons/icon-512.png',
   './images/cover-book.png',
   './images/cover-book-05.png',
+  './images/hero-r1-dark.jpg',
+  './images/hero-r1-light.jpg',
+  './images/hero-r2-dark.jpg',
+  './images/hero-r2-light.jpg',
+  './images/bab-r1-masjid.jpg',
+  './images/bab-r1-masjid.webp',
+  './images/bab-r2-masjid.jpg',
+  './images/bab-r2-masjid.webp',
+  './images/section-portal-masjid.jpg',
+  './images/section-portal-masjid.webp',
   './images/infografik-01.svg',
   './images/infografik-02.svg',
   './images/infografik-03.svg',
