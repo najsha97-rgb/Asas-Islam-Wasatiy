@@ -344,6 +344,7 @@
           <span class="stat-pill">✨ Tasykil Penuh ${esc(DATA.harakat_pct || 83.1)}%</span>
           <span class="stat-pill">⚖️ 30 Mercu Tanda al-Wasaṭiyyah</span>
         </div>
+        <p class="hero-credit-line">✍️ Suntingan dan susunan web-PWA oleh: <strong>@Nagieb.SY</strong></p>
       </div>
     </section>`;
   }
@@ -1072,7 +1073,7 @@
         `📚 ${chap.number}: ${sub.title} (Hlm. ${sub.page_range})\n` +
         `✍️ Karya: Prof. Dr. Yūsuf al-Qaraḍāwī\n\n` +
         `📝 *Inti Pati Utama:*\n${points}\n\n` +
-        `⚖️ _Rujukan Dwibahasa Aplikasi PWA al-Wasaṭiyyah_`;
+        `✍️ _Suntingan & susunan web-PWA oleh @Nagieb.SY (Rujukan al-Wasaṭiyyah)_`;
     }
     openModal('modalUsrahCopy');
   }

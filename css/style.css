@@ -349,6 +349,42 @@ html[data-theme="light"] .mode-tab.active {
   color: var(--gold-soft);
 }
 
+.sidebar-credit-pill {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.sidebar-credit-pill strong,
+.hero-credit-line strong,
+.pwa-credit-footer strong {
+  color: var(--gold-soft);
+}
+
+.hero-credit-line {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.pwa-credit-footer {
+  max-width: 1160px;
+  margin: 28px auto 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 .toc-scroll {
   flex: 1;
   overflow-y: auto;
