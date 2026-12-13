@@ -99,11 +99,12 @@ html, body {
 
 .header-main-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 10px 18px 8px;
-  max-width: 1500px;
+  max-width: 1680px;
   margin: 0 auto;
 }
 
@@ -158,9 +159,11 @@ html, body {
 
 .header-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .btn-icon, .btn-pill-gold {
@@ -444,8 +447,17 @@ html[data-theme="light"] .mode-tab.active {
 }
 
 .reader-shell {
-  max-width: 1020px;
+  width: 100%;
+  max-width: 1160px;
   margin: 0 auto;
+  min-width: 0;
+}
+
+.info-card, .reader-card, .subtopic-head-card, .footnotes-box, .quiz-question-card, .search-hit {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Hero Banner */
@@ -550,6 +562,8 @@ html[data-theme="light"] .stat-pill {
 
 .seg-control {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 3px;
   border-radius: 10px;
   background: var(--bg-body);
@@ -852,8 +866,58 @@ html[data-theme="light"] .section-banner {
 
 .card-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
+}
+
+.infographic-panels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.panel-node-card {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-node-card.tone-gold {
+  border-color: var(--border-strong);
+  background: rgba(245, 196, 81, 0.08);
+}
+
+.panel-node-card.tone-crimson {
+  border-color: rgba(251, 113, 133, 0.45);
+  background: var(--bg-quote);
+}
+
+.panel-node-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--gold-soft);
+  margin-bottom: 6px;
+}
+
+.panel-node-card.tone-crimson .panel-node-title {
+  color: var(--crimson);
+}
+
+.panel-node-list {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.panel-node-list li {
+  margin-bottom: 4px;
 }
 
 .info-card {
@@ -872,6 +936,7 @@ html[data-theme="light"] .section-banner {
 
 .badge-tag {
   display: inline-block;
+  max-width: 100%;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(245, 196, 81, 0.14);
@@ -879,10 +944,13 @@ html[data-theme="light"] .section-banner {
   color: var(--gold-soft);
   font-size: 0.72rem;
   font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .svg-wrapper {
   width: 100%;
+  max-width: 100%;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -892,6 +960,7 @@ html[data-theme="light"] .section-banner {
 .svg-wrapper img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
@@ -906,7 +975,8 @@ html[data-theme="light"] .section-banner {
 
 .filter-input {
   flex: 1;
-  min-width: 220px;
+  min-width: min(100%, 220px);
+  max-width: 100%;
   padding: 9px 14px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
@@ -947,7 +1017,7 @@ html[data-theme="light"] .chip-btn.active {
 /* Quiz Styles */
 .quiz-group-tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -960,6 +1030,8 @@ html[data-theme="light"] .chip-btn.active {
   background: var(--bg-surface);
   color: var(--text-main);
   cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .quiz-group-card.active {
@@ -978,6 +1050,7 @@ html[data-theme="light"] .chip-btn.active {
 .quiz-opt-btn {
   display: block;
   width: 100%;
+  max-width: 100%;
   text-align: left;
   padding: 10px 14px;
   margin-top: 8px;
@@ -988,6 +1061,8 @@ html[data-theme="light"] .chip-btn.active {
   font-family: inherit;
   font-size: 0.9rem;
   cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .quiz-opt-btn.selected {
@@ -1211,8 +1286,16 @@ html[data-theme="light"] .chip-btn.active {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .hide-sm { display: none; }
-  .header-main-row { padding: 8px 12px; }
-  .header-mode-tabs { padding: 6px 12px 8px; }
+  .header-main-row { padding: 8px 10px; gap: 6px; }
+  .topbar-start { gap: 6px; flex: 1 1 auto; }
+  .brand-logo-img { width: 32px; height: 32px; }
+  .brand-name { font-size: 0.9rem; }
+  .brand-title .sub { display: none; }
+  .header-controls { gap: 4px; }
+  .header-controls .btn-icon,
+  .header-controls .btn-pill-gold { height: 31px; padding: 0 8px; font-size: 0.75rem; border-radius: 8px; }
+  .header-mode-tabs { padding: 5px 10px 7px; gap: 5px; }
+  .mode-tab { padding: 5px 9px; font-size: 0.75rem; }
 }

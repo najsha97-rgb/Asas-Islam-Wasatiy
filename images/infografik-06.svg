@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="Lapan Cabang Fiqh Baharu dalam Manhaj al-Wasaṭiyyah">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lapan Cabang Fiqh Baharu dalam Manhaj al-Wasaṭiyyah">
   <defs>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#021912"/>
@@ -18,62 +18,79 @@
       <path d="M20 0 L40 20 L20 40 L0 20 Z" fill="none" stroke="rgba(245,196,81,0.06)" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="960" height="560" rx="20" fill="url(#bgGrad)"/>
-  <rect width="960" height="560" rx="20" fill="url(#islamicGrid)"/>
-  <rect x="14" y="14" width="932" height="532" rx="16" fill="none" stroke="rgba(245,196,81,0.32)" stroke-width="1.5"/>
-  <rect x="40" y="28" width="160" height="26" rx="13" fill="rgba(245,196,81,0.14)" stroke="rgba(245,196,81,0.45)"/>
-  <text x="120" y="45" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">KALIMĀT FĪ AL-WASAṬIYYAH</text>
-  <text x="480" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, Plus Jakarta Sans, Segoe UI, sans-serif" font-size="25" font-weight="800">Lapan Cabang Fiqh Baharu dalam Manhaj al-Wasaṭiyyah</text>
+  <rect width="960" height="580" rx="20" fill="url(#bgGrad)"/>
+  <rect width="960" height="580" rx="20" fill="url(#islamicGrid)"/>
+  <rect x="14" y="14" width="932" height="552" rx="16" fill="none" stroke="rgba(245,196,81,0.32)" stroke-width="1.5"/>
+  <rect x="34" y="26" width="236" height="26" rx="13" fill="rgba(245,196,81,0.14)" stroke="rgba(245,196,81,0.45)"/>
+  <text x="152" y="43" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.0">KALIMĀT FĪ AL-WASAṬIYYAH</text>
+  <text x="480" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, Plus Jakarta Sans, Segoe UI, sans-serif" font-size="24" font-weight="800">Lapan Cabang Fiqh Baharu dalam Manhaj al-Wasaṭiyyah</text>
   <text x="480" y="112" text-anchor="middle" fill="#F5C451" font-family="Amiri, Traditional Arabic, serif" font-size="20" font-weight="700">تَجْدِيدُ الْفِقْهِ وَالِاجْتِهَادِ الْمُعَاصِرِ فِي الْمَعْلَمِ (٢٩)</text>
   <line x1="220" y1="126" x2="740" y2="126" stroke="url(#goldGrad)" stroke-width="2" opacity="0.65"/>
-  <rect x="40" y="152" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="144" y="186" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">1. Fiqh Sunan al-Kawn</text>
-  <text x="144" y="216" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ سُنَنِ الْكَوْنِ</text>
-  <line x1="60" y1="230" x2="228" y2="230" stroke="rgba(245,196,81,0.28)"/>
-  <text x="144" y="260" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Memahami hukum sebab-akibat sejara</text>
-  <text x="144" y="280" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">h &amp;amp; alam</text>
-  <rect x="264" y="152" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="368" y="186" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">2. Fiqh Maqāṣid al-Syar‘</text>
-  <text x="368" y="216" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ مَقَاصِدِ الشَّرْعِ</text>
-  <line x1="284" y1="230" x2="452" y2="230" stroke="rgba(245,196,81,0.28)"/>
-  <text x="368" y="260" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Menyelami tujuan &amp;amp; hikmah tert</text>
-  <text x="368" y="280" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">inggi syariat</text>
-  <rect x="488" y="152" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="592" y="186" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">3. Fiqh al-Ma’ālāt</text>
-  <text x="592" y="216" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ الْمَآلَاتِ</text>
-  <line x1="508" y1="230" x2="676" y2="230" stroke="rgba(245,196,81,0.28)"/>
-  <text x="592" y="260" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Menilai implikasi jangka panjang s</text>
-  <text x="592" y="280" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">esuatu fatwa</text>
-  <rect x="712" y="152" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="816" y="186" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">4. Fiqh al-Muwāzanāt</text>
-  <text x="816" y="216" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ الْمُوَازَنَاتِ</text>
-  <line x1="732" y1="230" x2="900" y2="230" stroke="rgba(245,196,81,0.28)"/>
-  <text x="816" y="260" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Menimbang antara maslahah dengan m</text>
-  <text x="816" y="280" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">afsadah</text>
-  <rect x="40" y="340" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="144" y="374" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">5. Fiqh al-Ikhtilāf wa al-I’tilāf</text>
-  <text x="144" y="404" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ الِاخْتِلَافِ</text>
-  <line x1="60" y1="418" x2="228" y2="418" stroke="rgba(245,196,81,0.28)"/>
-  <text x="144" y="448" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Mengurus perbezaan demi perpaduan </text>
-  <text x="144" y="468" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">ummah</text>
-  <rect x="264" y="340" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="368" y="374" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">6. Al-Fiqh al-Ḥaḍārī</text>
-  <text x="368" y="404" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">الْفِقْهُ الْحَضَارِيُّ</text>
-  <line x1="284" y1="418" x2="452" y2="418" stroke="rgba(245,196,81,0.28)"/>
-  <text x="368" y="448" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Membina keupayaan tamadun &amp;amp; da</text>
-  <text x="368" y="468" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">ya saing</text>
-  <rect x="488" y="340" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="592" y="374" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">7. Fiqh al-Taghyīr</text>
-  <text x="592" y="404" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ التَّغْيِيرِ</text>
-  <line x1="508" y1="418" x2="676" y2="418" stroke="rgba(245,196,81,0.28)"/>
-  <text x="592" y="448" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Metodologi pengislahan masyarakat </text>
-  <text x="592" y="468" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">berperingkat</text>
-  <rect x="712" y="340" width="208" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
-  <text x="816" y="374" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="13" font-weight="800">8. Fiqh al-Wāqi‘</text>
-  <text x="816" y="404" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">فِقْهُ الْوَاقِعِ</text>
-  <line x1="732" y1="418" x2="900" y2="418" stroke="rgba(245,196,81,0.28)"/>
-  <text x="816" y="448" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">Menguasai realiti semasa sebelum b</text>
-  <text x="816" y="468" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2">erfatwa</text>
-  <rect x="120" y="514" width="720" height="32" rx="10" fill="rgba(245,196,81,0.12)" stroke="rgba(245,196,81,0.4)"/>
-  <text x="480" y="535" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Dilengkapi Fiqh al-Awlawiyyāt (Keutamaan) &amp; Fiqh al-Aqalliyyāt (Minoriti Muslim) — Bab 6 &amp; 7</text>
+  <rect x="36" y="150" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="141" y="183" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">1. Fiqh Sunan al-Kawn</text>
+  <text x="141" y="213" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ سُنَنِ الْكَوْنِ</text>
+  <line x1="54" y1="227" x2="228" y2="227" stroke="rgba(245,196,81,0.28)"/>
+  <text x="141" y="255" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="141" dy="0">Memahami hukum</tspan>
+<tspan x="141" dy="17">sebab-akibat sejarah &amp;</tspan>
+<tspan x="141" dy="17">alam</tspan>
+</text>
+  <rect x="262" y="150" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="367" y="183" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">2. Fiqh Maqāṣid al-Syar‘</text>
+  <text x="367" y="213" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ مَقَاصِدِ الشَّرْعِ</text>
+  <line x1="280" y1="227" x2="454" y2="227" stroke="rgba(245,196,81,0.28)"/>
+  <text x="367" y="255" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="367" dy="0">Menyelami tujuan &amp; hikmah</tspan>
+<tspan x="367" dy="17">tertinggi syariat</tspan>
+</text>
+  <rect x="488" y="150" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="593" y="183" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">3. Fiqh al-Ma’ālāt</text>
+  <text x="593" y="213" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ الْمَآلَاتِ</text>
+  <line x1="506" y1="227" x2="680" y2="227" stroke="rgba(245,196,81,0.28)"/>
+  <text x="593" y="255" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="593" dy="0">Menilai implikasi jangka</tspan>
+<tspan x="593" dy="17">panjang sesuatu fatwa</tspan>
+</text>
+  <rect x="714" y="150" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="819" y="183" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">4. Fiqh al-Muwāzanāt</text>
+  <text x="819" y="213" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ الْمُوَازَنَاتِ</text>
+  <line x1="732" y1="227" x2="906" y2="227" stroke="rgba(245,196,81,0.28)"/>
+  <text x="819" y="255" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="819" dy="0">Menimbang antara maslahah</tspan>
+<tspan x="819" dy="17">dengan mafsadah</tspan>
+</text>
+  <rect x="36" y="334" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="141" y="367" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">5. Fiqh al-Ikhtilāf</text>
+  <text x="141" y="397" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ الِاخْتِلَافِ وَالِائْتِلَافِ</text>
+  <line x1="54" y1="411" x2="228" y2="411" stroke="rgba(245,196,81,0.28)"/>
+  <text x="141" y="439" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="141" dy="0">Mengurus perbezaan demi</tspan>
+<tspan x="141" dy="17">perpaduan ummah</tspan>
+</text>
+  <rect x="262" y="334" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="367" y="367" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">6. Al-Fiqh al-Ḥaḍārī</text>
+  <text x="367" y="397" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">الْفِقْهُ الْحَضَارِيُّ</text>
+  <line x1="280" y1="411" x2="454" y2="411" stroke="rgba(245,196,81,0.28)"/>
+  <text x="367" y="439" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="367" dy="0">Membina keupayaan tamadun</tspan>
+<tspan x="367" dy="17">&amp; daya saing</tspan>
+</text>
+  <rect x="488" y="334" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="593" y="367" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">7. Fiqh al-Taghyīr</text>
+  <text x="593" y="397" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ التَّغْيِيرِ</text>
+  <line x1="506" y1="411" x2="680" y2="411" stroke="rgba(245,196,81,0.28)"/>
+  <text x="593" y="439" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="593" dy="0">Metodologi pengislahan</tspan>
+<tspan x="593" dy="17">masyarakat berperingkat</tspan>
+</text>
+  <rect x="714" y="334" width="210" height="164" rx="14" fill="#062D21" stroke="rgba(245,196,81,0.5)" stroke-width="1.4"/>
+  <text x="819" y="367" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.4" font-weight="800">8. Fiqh al-Wāqi‘</text>
+  <text x="819" y="397" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="15.2" font-weight="700">فِقْهُ الْوَاقِعِ</text>
+  <line x1="732" y1="411" x2="906" y2="411" stroke="rgba(245,196,81,0.28)"/>
+  <text x="819" y="439" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="819" dy="0">Menguasai realiti semasa</tspan>
+<tspan x="819" dy="17">sebelum berfatwa</tspan>
+</text>
+  <rect x="100" y="520" width="760" height="36" rx="10" fill="rgba(245,196,81,0.12)" stroke="rgba(245,196,81,0.4)"/>
+  <text x="480" y="542" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8" font-weight="700">Dilengkapi Fiqh al-Awlawiyyāt (Keutamaan) &amp; Fiqh al-Aqalliyyāt (Minoriti Muslim) — Bab 6 &amp; 7</text>
 </svg>

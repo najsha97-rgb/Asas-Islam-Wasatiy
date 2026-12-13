@@ -8,7 +8,36 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-01.svg",
       "chapIdx": 1,
       "subIdx": 1,
-      "summary": "Menghuraikan kedudukan al-Wasaṭiyyah sebagai jalan tengah yang adil beserta enam makna utamanya: al-‘Adl, al-Istiqāmah, al-Khayriyyah, al-Amān, al-Quwwah, dan al-Siyādah."
+      "summary": "Menghuraikan kedudukan al-Wasaṭiyyah sebagai jalan tengah yang adil beserta enam makna utamanya: al-‘Adl, al-Istiqāmah, al-Khayriyyah, al-Amān, al-Quwwah, dan al-Siyādah.",
+      "panels": [
+        {
+          "tag": "KUTUB MELAMPAU (AL-IFRĀṬ / AL-GHULUW)",
+          "tone": "crimson",
+          "points": [
+            "Berkeras melampaui batas syarak & tanaṭṭu‘",
+            "Mempersulit fatwa & menolak rukhsah sah",
+            "Mudah mengkafirkan (takfīr) & pemikiran jumud"
+          ]
+        },
+        {
+          "tag": "MANHAJ PILIHAN: AL-WASAṬIYYAH",
+          "tone": "gold",
+          "points": [
+            "Keadilan (al-‘Adl) & Keseimbangan (al-Tawāzun)",
+            "Harmoni ketuhanan (rabbānī) & kemanusiaan",
+            "6 Makna: al-‘Adl, al-Istiqāmah, al-Khayriyyah, al-Amān, al-Quwwah, al-Siyādah"
+          ]
+        },
+        {
+          "tag": "KUTUB CUAI (AL-TAFRĪṬ / AL-INḤILĀL)",
+          "tone": "crimson",
+          "points": [
+            "Meremehkan hukum & thawābit agama",
+            "Meniru arus pembaratan (taghrīb) membuta",
+            "Mengubah fatwa mengikut hawa nafsu"
+          ]
+        }
+      ]
     },
     {
       "id": "info2",
@@ -17,7 +46,49 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-02.svg",
       "chapIdx": 2,
       "subIdx": 0,
-      "summary": "Merangkumkan keseimbangan Islam merentasi lima dimensi utama kehidupan insan berbanding falsafah Yunani, aliran Parsi silam, serta fahaman materialisme dan kerahiban melampau."
+      "summary": "Merangkumkan keseimbangan Islam merentasi lima dimensi utama kehidupan insan berbanding falsafah Yunani, aliran Parsi silam, serta fahaman materialisme dan kerahiban melampau.",
+      "panels": [
+        {
+          "tag": "1. Akidah & Keyakinan",
+          "tone": "emerald",
+          "points": [
+            "Berteraskan al-burhān & tauhid murni",
+            "Harmoni wahyu Ilahi dan akal sihat"
+          ]
+        },
+        {
+          "tag": "2. Ibadah & Syiar",
+          "tone": "emerald",
+          "points": [
+            "Kadar harian, tahunan & seumur hidup",
+            "Solat Jumaat disusuli ikhtiar rezeki"
+          ]
+        },
+        {
+          "tag": "3. Akhlak & Fitrah",
+          "tone": "emerald",
+          "points": [
+            "Mengimbangi unsur jasad dan roh Ilahi",
+            "Antara idealisme malaikat & hawa nafsu"
+          ]
+        },
+        {
+          "tag": "4. Perundangan (al-Tasyrī‘)",
+          "tone": "gold",
+          "points": [
+            "Pertengahan antara pengharaman ketat & bebas",
+            "Poligami dikawal adil; talak penyelesaian akhir"
+          ]
+        },
+        {
+          "tag": "5. Individu & Masyarakat",
+          "tone": "gold",
+          "points": [
+            "Tolak kapitalisme buas & komunisme menindas",
+            "Imbangi hak peribadi & tanggungjawab zakat"
+          ]
+        }
+      ]
     },
     {
       "id": "info3",
@@ -26,7 +97,45 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-03.svg",
       "chapIdx": 3,
       "subIdx": 0,
-      "summary": "Garis masa perjuangan intelektual Syeikh Yūsuf al-Qaraḍāwī mengukuhkan manhaj al-Wasaṭiyyah sehingga diterima secara rasmi oleh Kesatuan Ulama Muslimin Sedunia."
+      "summary": "Garis masa perjuangan intelektual Syeikh Yūsuf al-Qaraḍāwī mengukuhkan manhaj al-Wasaṭiyyah sehingga diterima secara rasmi oleh Kesatuan Ulama Muslimin Sedunia.",
+      "panels": [
+        {
+          "tag": "1. 1960M • Pencetus Awal",
+          "tone": "gold",
+          "points": [
+            "Kitab al-Ḥalāl wa al-Ḥarām fī al-Islām",
+            "Menolak pembaratan & kejumudan taqlid",
+            "Kaedah muwāzanah serta tarjīḥ dalil"
+          ]
+        },
+        {
+          "tag": "2. 1970an–1990an • Penyebaran",
+          "tone": "emerald",
+          "points": [
+            "Siri karya 'Antara Dua Kutub'",
+            "Al-Sunnah, Ijtihad & Fiqh al-Awlawiyyāt",
+            "Wasaṭiyyah diterima di seluruh dunia Islam"
+          ]
+        },
+        {
+          "tag": "3. Julai 2004M • London",
+          "tone": "emerald",
+          "points": [
+            "Penubuhan Kesatuan Ulama Muslimin Sedunia",
+            "Membentangkan '20 Mercu Tanda al-Wasaṭiyyah'",
+            "Membendung ancaman ghuluw & tafrīṭ"
+          ]
+        },
+        {
+          "tag": "4. 2011M • Penyempurnaan",
+          "tone": "gold",
+          "points": [
+            "Dikembangkan kepada 30 Mercu Tanda lengkap",
+            "Menjadi benteng istilah daripada manipulasi",
+            "Risalah rujukan ringkas (Kalimāt) ummah"
+          ]
+        }
+      ]
     },
     {
       "id": "info4",
@@ -35,7 +144,36 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-04.svg",
       "chapIdx": 5,
       "subIdx": 1,
-      "summary": "Memetakan 15 ciri pertama manhaj al-Wasaṭiyyah yang menumpukan asas sumber wahyu, kesepaduan maqāṣid, keseimbangan thawābit-mutaghayyirāt, serta pendekatan hikmah dalam dakwah."
+      "summary": "Memetakan 15 ciri pertama manhaj al-Wasaṭiyyah yang menumpukan asas sumber wahyu, kesepaduan maqāṣid, keseimbangan thawābit-mutaghayyirāt, serta pendekatan hikmah dalam dakwah.",
+      "panels": [
+        {
+          "tag": "Teras 1: Kefahaman & Rujukan (1–4)",
+          "tone": "emerald",
+          "points": [
+            "1–2. Islam Syumul berpandukan Quran & Sunnah",
+            "3. Penguasaan Bahasa Arab & aliran pemikiran",
+            "4. Nilai Rabbāniyyah, Tasawuf & Akhlak"
+          ]
+        },
+        {
+          "tag": "Teras 2: Fiqh & Pembaharuan (5–8)",
+          "tone": "gold",
+          "points": [
+            "5–6. Pembaharuan Fiqh & Fiqh al-Awlawiyyāt",
+            "7. Imbangi Thawābit (Tetap) & Mutaghayyirāt",
+            "8. Manhaj al-Taysīr tanpa mencairkan hukum"
+          ]
+        },
+        {
+          "tag": "Teras 3: Dakwah, Insan & Damai (9–15)",
+          "tone": "emerald",
+          "points": [
+            "9–10. Al-Tabsyīr & al-Tadarruj al-Ḥakīm",
+            "11–13. Roh-Jasad sepadu, damai & jihad adil",
+            "14–15. Hak minoriti (muwāṭinūn) & hormat akal"
+          ]
+        }
+      ]
     },
     {
       "id": "info5",
@@ -44,7 +182,27 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-05.svg",
       "chapIdx": 6,
       "subIdx": 0,
-      "summary": "Memetakan mercu tanda ke-16 hingga ke-30 merangkumi siasah syariyyah, pengawasan aman ke atas pemerintah, hak minoriti Muslim, kelestarian alam, dan sikap adil terhadap turāth."
+      "summary": "Memetakan mercu tanda ke-16 hingga ke-30 merangkumi siasah syariyyah, pengawasan aman ke atas pemerintah, hak minoriti Muslim, kelestarian alam, dan sikap adil terhadap turāth.",
+      "panels": [
+        {
+          "tag": "Tamadun, Keluarga & Negara (16–21)",
+          "tone": "emerald",
+          "points": [
+            "16–17. Harmoni naql-aql, syura & kebebasan sivil",
+            "18–19. Martabat wanita & hak rakyat awasi pemerintah",
+            "20–21. Ekonomi berdikari & kesetiaan ummah (al-walā’)"
+          ]
+        },
+        {
+          "tag": "Kemajmukan, Lestari & Turāth (22–30)",
+          "tone": "gold",
+          "points": [
+            "22–25. Ta‘addudiyyah, haram takfīr & fiqh minoriti",
+            "26–27. Islah bermula diri & pembangunan alam lestari",
+            "28–30. Santuni gerakan dakwah, 8 fiqh & sikap adil turāth"
+          ]
+        }
+      ]
     },
     {
       "id": "info6",
@@ -53,7 +211,29 @@ window.WASATIYYAH_EXTRAS = {
       "file": "./images/infografik-06.svg",
       "chapIdx": 6,
       "subIdx": 1,
-      "summary": "Memperkenalkan lapan komponen fiqh al-Quran dan fiqh kenabian: Sunan al-Kawn, Maqāṣid, Ma’ālāt, Muwāzanāt, Ikhtilāf, Ḥaḍārī, Taghyīr, dan al-Wāqi‘."
+      "summary": "Memperkenalkan lapan komponen fiqh al-Quran dan fiqh kenabian: Sunan al-Kawn, Maqāṣid, Ma’ālāt, Muwāzanāt, Ikhtilāf, Ḥaḍārī, Taghyīr, dan al-Wāqi‘.",
+      "panels": [
+        {
+          "tag": "Fiqh Tujuan & Keseimbangan",
+          "tone": "gold",
+          "points": [
+            "Fiqh Sunan al-Kawn (hukum sebab-akibat sejarah)",
+            "Fiqh Maqāṣid al-Syar‘ (hikmah syariat)",
+            "Fiqh al-Ma’ālāt (akibat jangka panjang)",
+            "Fiqh al-Muwāzanāt (maslahah vs mafsadah)"
+          ]
+        },
+        {
+          "tag": "Fiqh Realiti, Perpaduan & Tamadun",
+          "tone": "emerald",
+          "points": [
+            "Fiqh al-Ikhtilāf wa al-I’tilāf (mengurus khilaf)",
+            "Al-Fiqh al-Ḥaḍārī (pembinaan tamadun)",
+            "Fiqh al-Taghyīr (pengislahan berperingkat)",
+            "Fiqh al-Wāqi‘ (menguasai realiti semasa)"
+          ]
+        }
+      ]
     }
   ],
   "modules": [

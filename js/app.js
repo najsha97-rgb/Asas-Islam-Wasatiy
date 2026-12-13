@@ -579,23 +579,38 @@
     `;
   }
 
-  // ==================== VIEW 4: INFOGRAPHICS (6 SVG DIAGRAMS) ====================
+  // ==================== VIEW 4: INFOGRAPHICS (6 SVG DIAGRAMS + FLEX CARDS) ====================
   function renderInfographicsView() {
     const infos = EXTRAS.infographics || [];
-    const html = infos.map((inf) => `
+    const html = infos.map((inf) => {
+      const panelsHtml = (inf.panels || []).length
+        ? `<div class="infographic-panels-grid">
+            ${inf.panels.map((pn) => `
+              <div class="panel-node-card tone-${esc(pn.tone || 'emerald')}">
+                <div class="panel-node-title">${esc(pn.tag)}</div>
+                <ul class="panel-node-list">
+                  ${(pn.points || []).map((pt) => `<li>${esc(pt)}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      return `
       <div class="info-card">
-        <span class="badge-tag">INFOGRAFIK INTERAKTIF</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="badge-tag">INFOGRAFIK INTERAKTIF</span>
+          <button class="chip-btn" type="button" data-jump-c="${inf.chapIdx}" data-jump-s="${inf.subIdx}">📖 Baca Huraian →</button>
+        </div>
         <h3 style="margin:4px 0 2px;">${esc(inf.title)}</h3>
         <div style="font-size:0.84rem;color:var(--gold);margin-bottom:6px;">${esc(inf.subtitle)}</div>
         <div class="svg-wrapper">
           <img src="${esc(inf.file)}" alt="${esc(inf.title)}">
         </div>
+        ${panelsHtml}
         <p style="margin:4px 0 0;font-size:0.87rem;color:var(--text-secondary);">${esc(inf.summary)}</p>
-        <div>
-          <button class="btn-outline" type="button" data-jump-c="${inf.chapIdx}" data-jump-s="${inf.subIdx}">📖 Baca Huraian dalam Kitab →</button>
-        </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
     readerShell.innerHTML = `
       <div class="section-banner">
