@@ -119,10 +119,9 @@ html[data-theme="light"] body {
   ::-webkit-scrollbar-thumb { background: rgba(223, 186, 99, 0.28); border-radius: 99px; }
 }
 
-/* ================= TOP GLASS HEADER ================= */
+/* ================= TOP GLASS HEADER (NON-STICKY) ================= */
 .top-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 60;
   background: var(--bg-header);
   backdrop-filter: blur(20px) saturate(160%);
@@ -398,8 +397,8 @@ html[data-theme="light"] .btn-icon {
   width: var(--sidebar-w);
   flex-shrink: 0;
   position: sticky;
-  top: var(--header-h);
-  height: calc(100vh - var(--header-h));
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: transparent;
@@ -557,7 +556,14 @@ html[data-theme="light"] .sidebar-credit-pill {
 }
 
 .toc-chapter {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.toc-chapter:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
 }
 
 .toc-chapter-btn {
@@ -601,18 +607,18 @@ html[data-theme="light"] .toc-chapter-btn:hover {
 .toc-sub-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
+  gap: 0;
+  margin-top: 6px;
   margin-left: 8px;
   padding-left: 10px;
-  border-left: 1px solid var(--hairline);
+  border-left: 1.5px solid var(--border-subtle);
 }
 
 .toc-sub-btn {
   position: relative;
   width: 100%;
   text-align: left;
-  padding: 7px 10px;
+  padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -623,8 +629,17 @@ html[data-theme="light"] .toc-chapter-btn:hover {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.toc-sub-btn:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  border-top: 1px solid var(--hairline);
 }
 
 .toc-sub-btn:hover {
@@ -789,6 +804,7 @@ html[data-theme="light"] .stat-pill {
 
 /* Reader Toolbar */
 .reader-toolbar {
+  scroll-margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1081,13 +1097,39 @@ html[data-theme="light"] .reader-card.kind-subheading {
   color: var(--text-secondary);
 }
 
-/* Chapter Footer Navigation */
-.reader-footer-nav {
+/* Chapter & Segment Footer Navigation */
+.reader-footer-nav,
+.segment-end-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.btn-home-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(223, 186, 99, 0.1);
+  color: var(--gold-soft);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+
+.btn-home-segment:hover {
+  border-color: var(--gold);
+  background: rgba(223, 186, 99, 0.18);
+  transform: translateY(-1px);
 }
 
 .btn-primary-emerald, .btn-outline {

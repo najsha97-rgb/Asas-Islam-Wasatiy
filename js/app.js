@@ -13,7 +13,9 @@
     play: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
     stop: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
     volume: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
-    copy: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
+    copy: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    home: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    arrowUp: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>'
   };
 
   const BOOKS = {
@@ -203,7 +205,7 @@
     if (btnClearSearch) btnClearSearch.style.display = 'none';
 
     syncBookChrome();
-    jumpToSubtopic(chapIdx, subIdx, mode);
+    jumpToSubtopic(chapIdx, subIdx, mode, { scrollTarget: (chapIdx === 0 && subIdx === 0) ? 'top' : 'content' });
   }
 
   function applyThemeAndFonts() {
@@ -419,7 +421,7 @@
     });
   }
 
-  function jumpToSubtopic(chapIdx, subIdx, mode = 'layer1') {
+  function jumpToSubtopic(chapIdx, subIdx, mode = 'layer1', opts = {}) {
     stopTTS();
     state.chapIdx = Math.max(0, Math.min(DATA.chapters.length - 1, chapIdx));
     const maxSub = (DATA.chapters[state.chapIdx]?.subtopics.length || 1) - 1;
@@ -437,7 +439,17 @@
     renderLastRead();
     renderSidebar();
     renderMain();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Scroll active TOC item cleanly into sidebar view
+    tocContainer?.querySelector('.toc-sub-btn.active')?.scrollIntoView({ block: 'nearest' });
+
+    const scrollTarget = opts.scrollTarget || 'content';
+    const contentStart = document.getElementById('readerContentStart');
+    if (scrollTarget === 'content' && mode === 'layer1' && contentStart) {
+      contentStart.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function setMode(mode) {
@@ -490,7 +502,7 @@
       { id: 'melayu', label: 'BM Melayu' },
       { id: 'arab', label: 'BA Arab' }
     ];
-    return `<div class="reader-toolbar">
+    return `<div class="reader-toolbar" id="readerContentStart">
       <div class="toolbar-group">
         <div class="seg-control" role="group" aria-label="Mod Bahasa">
           ${langBtns.map((b) => `<button class="seg-btn ${state.langMode === b.id ? 'active' : ''}" data-lang="${b.id}" type="button">${b.label}</button>`).join('')}
@@ -576,10 +588,11 @@
 
     const { prev, next } = getPrevNextCoords();
     const navHtml = `<div class="reader-footer-nav">
-      <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${prev ? `<button class="btn-outline" id="btnPrevSub" type="button">← ${esc(prev.title)}</button>` : ''}
+        <button class="btn-home-segment" id="btnSegmentHome" type="button">${ICONS.home}<span>Halaman Utama</span></button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn-outline" id="btnGoSummaryThis" type="button">Intisari &amp; Kuiz</button>
         ${next ? `<button class="btn-primary-emerald" id="btnNextSub" type="button">${esc(next.title)} →</button>` : ''}
       </div>
@@ -635,6 +648,7 @@
 
     document.getElementById('btnPrevSub')?.addEventListener('click', () => prev && jumpToSubtopic(prev.ci, prev.si, 'layer1'));
     document.getElementById('btnNextSub')?.addEventListener('click', () => next && jumpToSubtopic(next.ci, next.si, 'layer1'));
+    document.getElementById('btnSegmentHome')?.addEventListener('click', () => jumpToSubtopic(0, 0, 'layer1', { scrollTarget: 'top' }));
     document.getElementById('btnGoSummaryThis')?.addEventListener('click', () => setMode('quiz'));
     document.getElementById('btnHeroSwitchOther')?.addEventListener('click', (e) => {
       switchBook(e.currentTarget.dataset.switchBook, 0, 0, 'layer1');
@@ -1124,6 +1138,23 @@
     else if (state.mode === 'glossary') renderGlossaryView();
     else if (state.mode === 'archive') renderArchiveView();
     else if (state.mode === 'quiz') renderQuizView();
+
+    if (state.mode !== 'layer1') {
+      const endBar = document.createElement('div');
+      endBar.className = 'segment-end-bar';
+      endBar.innerHTML = `
+        <button class="btn-outline" id="btnBackToTopSegment" type="button">${ICONS.arrowUp}<span>Kembali ke Atas</span></button>
+        <button class="btn-home-segment" id="btnModeHomeSegment" type="button">${ICONS.home}<span>Halaman Utama</span></button>
+      `;
+      readerShell.appendChild(endBar);
+      document.getElementById('btnBackToTopSegment')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('btnModeHomeSegment')?.addEventListener('click', () => {
+        jumpToSubtopic(0, 0, 'layer1', { scrollTarget: 'top' });
+      });
+    }
+
     updateReadingProgress();
   }
 
@@ -1340,9 +1371,9 @@
     });
     sidebarBackdrop?.addEventListener('click', closeSidebar);
 
-    document.getElementById('brandHomeBtn')?.addEventListener('click', () => jumpToSubtopic(0, 0, 'layer1'));
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => jumpToSubtopic(0, 0, 'layer1', { scrollTarget: 'top' }));
     document.getElementById('btnQuickCover')?.addEventListener('click', () => {
-      jumpToSubtopic(0, 0, 'layer1');
+      jumpToSubtopic(0, 0, 'layer1', { scrollTarget: 'top' });
       closeSidebar();
     });
     document.getElementById('btnQuickUsrah')?.addEventListener('click', () => {
