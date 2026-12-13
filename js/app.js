@@ -5,12 +5,63 @@
 (function () {
   'use strict';
 
-  const DATA = window.WASATIYYAH_DATA || { chapters: [], quotes: [] };
-  const EXTRAS = window.WASATIYYAH_EXTRAS || {
-    infographics: [], modules: [], glossary: [], scholars: [], references: [], bibliography: []
+  const ICONS = {
+    sun: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+    moon: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    compass: '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    scale: '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
+    play: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    stop: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
+    volume: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+    copy: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
   };
-  const QUIZ_GROUPS = window.WASATIYYAH_QUIZ_GROUPS || [];
-  const QUIZ_LIST = window.WASATIYYAH_QUIZ || [];
+
+  const BOOKS = {
+    book03: {
+      id: 'book03',
+      shortLabel: 'Risalah 1',
+      brandName: 'Asas-asas Islam Wasatiy',
+      brandSub: 'كَلِمَاتٌ فِي الْوَسَطِيَّةِ • DR. YŪSUF AL-QARAḌĀWĪ',
+      pageTitle: 'Asas-asas Islam Wasatiy dan Ciri-cirinya | Prof. Dr. Yūsuf al-Qaraḍāwī',
+      heroBadge: 'RISALAH ASAS KE-1 · EDISI DWIBAHASA · CETAKAN KE-3 DĀR AL-SYURŪQ (2011M)',
+      cover: './images/cover-book.png',
+      coverAlt: 'Kulit Kitab Kalimāt fī al-Wasaṭiyyah',
+      spotlightIcon: ICONS.scale,
+      spotlightBtn: '30 Mercu Tanda',
+      spotlightTitle: '30 Mercu Tanda al-Wasaṭiyyah & Lapan Fiqh Baharu',
+      highlightStat: '30 Mercu Tanda al-Wasaṭiyyah',
+      infoSubtitle: 'Visualisasi neraca keseimbangan, 5 manifestasi Islam, sejarah pemikiran al-Qaraḍāwī, 30 mercu tanda, dan 8 cabang fiqh baharu.',
+      archiveSubtitle: 'Himpunan nas al-Quran, hadis sahih berpandukan 23 nota kaki asal, profil tokoh ilmuwan, serta senarai rujukan kitab muktabar.',
+      data: window.WASATIYYAH_DATA || { chapters: [], quotes: [] },
+      extras: window.WASATIYYAH_EXTRAS || { infographics: [], modules: [], glossary: [], scholars: [], references: [], bibliography: [] },
+      quizGroups: window.WASATIYYAH_QUIZ_GROUPS || [],
+      quizList: window.WASATIYYAH_QUIZ || [],
+      lastReadKey: 'wasatiyyah03_last_read',
+      quizKey: 'wasatiyyah03_quiz_v1'
+    },
+    book05: {
+      id: 'book05',
+      shortLabel: 'Risalah 2',
+      brandName: 'Wasaṭiyyah & Toleransi Islam',
+      brandSub: 'وَسَطِيَّةُ الْإِسْلَامِ وَسَمَاحَتُهُ • DR. WAHBAH AL-ZUḤAYLĪ',
+      pageTitle: 'Wasaṭiyyah Islam dan Sifat Toleransinya | Prof. Dr. Wahbah al-Zuḥaylī',
+      heroBadge: 'RISALAH ASAS KE-2 · EDISI DWIBAHASA · FAKULTI SYARIAH, UNIVERSITI DAMSYIK',
+      cover: './images/cover-book-05.png',
+      coverAlt: 'Kulit Kitab Wasaṭiyyat al-Islām wa Samāḥatuh',
+      spotlightIcon: ICONS.compass,
+      spotlightBtn: '3 Asas & 13 Horizon',
+      spotlightTitle: '3 Asas Hubungan Islam, 13 Horizon & 5 Teras Toleransi',
+      highlightStat: '13 Horizon & 5 Teras Toleransi',
+      infoSubtitle: 'Visualisasi 3 asas hubungan Islam, tafsiran Ummatan Wasaṭan, 13 horizon kehidupan & tamadun, 5 teras toleransi, dan 2 piagam dialog al-Quran.',
+      archiveSubtitle: 'Himpunan nas al-Quran, hadis sahih berpandukan 16 nota kaki asal, profil ulama muktabar, serta senarai rujukan risalah.',
+      data: window.WASATIYYAH05_DATA || { chapters: [], quotes: [] },
+      extras: window.WASATIYYAH05_EXTRAS || { infographics: [], modules: [], glossary: [], scholars: [], references: [], bibliography: [] },
+      quizGroups: window.WASATIYYAH05_QUIZ_GROUPS || [],
+      quizList: window.WASATIYYAH05_QUIZ || [],
+      lastReadKey: 'wasatiyyah05_last_read',
+      quizKey: 'wasatiyyah05_quiz_v1'
+    }
+  };
 
   const STORAGE_KEYS = {
     theme: 'wasatiyyah03_theme',
@@ -18,11 +69,13 @@
     tasykil: 'wasatiyyah03_tasykil',
     arFont: 'wasatiyyah03_ar_font',
     fontScale: 'wasatiyyah03_font_scale',
-    lastRead: 'wasatiyyah03_last_read',
-    quiz: 'wasatiyyah03_quiz_v1'
+    activeBook: 'wasatiyyah_active_book'
   };
 
+  const initialBookId = BOOKS[localStorage.getItem(STORAGE_KEYS.activeBook)] ? localStorage.getItem(STORAGE_KEYS.activeBook) : 'book03';
+
   const state = {
+    bookId: initialBookId,
     chapIdx: 0,
     subIdx: 0,
     mode: 'layer1', // layer1 | layer2 | layer3 | infographics | glossary | archive | quiz
@@ -43,9 +96,15 @@
     ttsSessionId: 0
   };
 
-  const quizState = (() => {
+  let DATA = BOOKS[state.bookId].data;
+  let EXTRAS = BOOKS[state.bookId].extras;
+  let QUIZ_GROUPS = BOOKS[state.bookId].quizGroups;
+  let QUIZ_LIST = BOOKS[state.bookId].quizList;
+
+  function loadQuizStateForBook(bookId) {
+    const key = BOOKS[bookId].quizKey;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.quiz) || 'null');
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
       if (saved && typeof saved === 'object') {
         return {
           activeGroup: saved.activeGroup || 'g1',
@@ -56,7 +115,9 @@
       }
     } catch (_) {}
     return { activeGroup: 'g1', answers: {}, checked: {}, schemaOpen: {} };
-  })();
+  }
+
+  let quizState = loadQuizStateForBook(state.bookId);
 
   let pendingUnlockGroup = null;
 
@@ -91,8 +152,58 @@
 
   function saveQuizState() {
     try {
-      localStorage.setItem(STORAGE_KEYS.quiz, JSON.stringify(quizState));
+      localStorage.setItem(BOOKS[state.bookId].quizKey, JSON.stringify(quizState));
     } catch (_) {}
+  }
+
+  function syncBookChrome() {
+    const book = BOOKS[state.bookId];
+    document.title = book.pageTitle;
+    document.querySelectorAll('.risalah-tab').forEach((tab) => {
+      const isSel = tab.dataset.book === state.bookId;
+      tab.setAttribute('aria-selected', isSel ? 'true' : 'false');
+    });
+    const bName = document.querySelector('.brand-name');
+    const bSub = document.querySelector('.brand-title .sub');
+    if (bName) bName.textContent = book.brandName;
+    if (bSub) bSub.textContent = book.brandSub;
+
+    const spotBtn = document.getElementById('btnHeaderSpotlight');
+    if (spotBtn) {
+      spotBtn.title = book.spotlightTitle;
+      spotBtn.innerHTML = `${book.spotlightIcon}<span class="hide-sm">${esc(book.spotlightBtn)}</span>`;
+    }
+    const spotTitle = document.getElementById('spotlightTitle');
+    if (spotTitle) spotTitle.textContent = book.spotlightTitle;
+
+    const gTabSpan = document.querySelector('#modeTabGlossary span');
+    if (gTabSpan) gTabSpan.textContent = `Glosari (${(EXTRAS.glossary || []).length})`;
+    const qTabSpan = document.querySelector('#modeTabQuiz span');
+    if (qTabSpan) qTabSpan.textContent = `Kuiz (${QUIZ_LIST.length})`;
+  }
+
+  function switchBook(bookId, chapIdx = 0, subIdx = 0, mode = 'layer1') {
+    if (!BOOKS[bookId]) return;
+    stopTTS();
+    state.bookId = bookId;
+    try { localStorage.setItem(STORAGE_KEYS.activeBook, bookId); } catch (_) {}
+
+    const book = BOOKS[bookId];
+    DATA = book.data;
+    EXTRAS = book.extras;
+    QUIZ_GROUPS = book.quizGroups;
+    QUIZ_LIST = book.quizList;
+    quizState = loadQuizStateForBook(bookId);
+
+    state.glossaryCat = 'Semua';
+    state.glossaryFilter = '';
+    state.archiveTab = 'references';
+    state.sidebarFilter = '';
+    if (searchInput) searchInput.value = '';
+    if (btnClearSearch) btnClearSearch.style.display = 'none';
+
+    syncBookChrome();
+    jumpToSubtopic(chapIdx, subIdx, mode);
   }
 
   function applyThemeAndFonts() {
@@ -105,9 +216,18 @@
         : "'Amiri', 'Traditional Arabic', serif"
     );
     if (themeToggle) {
-      themeToggle.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      themeToggle.innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
       themeToggle.title = state.theme === 'dark' ? 'Tukar ke Mod Terang' : 'Tukar ke Mod Gelap';
     }
+  }
+
+  function updateReadingProgress() {
+    const bar = document.getElementById('readingProgressFill');
+    if (!bar) return;
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+    bar.style.width = `${pct.toFixed(1)}%`;
   }
 
   function syncHeaderHeightVar() {
@@ -147,7 +267,7 @@
     const allBtn = document.getElementById('btnTtsPlayAll');
     if (allBtn) {
       allBtn.classList.remove('speaking');
-      allBtn.textContent = '▶ Dengar Arab';
+      allBtn.innerHTML = `${ICONS.play}<span>Dengar Arab</span>`;
     }
   }
 
@@ -197,7 +317,7 @@
     const allBtn = document.getElementById('btnTtsPlayAll');
     if (allBtn) {
       allBtn.classList.add('speaking');
-      allBtn.textContent = '⏹ Henti Bacaan';
+      allBtn.innerHTML = `${ICONS.stop}<span>Henti Bacaan</span>`;
     }
     let idx = 0;
     const step = () => {
@@ -218,11 +338,11 @@
   function renderLastRead() {
     if (!lastReadBox) return;
     try {
-      const lr = JSON.parse(localStorage.getItem(STORAGE_KEYS.lastRead) || 'null');
+      const lr = JSON.parse(localStorage.getItem(BOOKS[state.bookId].lastReadKey) || 'null');
       if (lr && DATA.chapters[lr.chapIdx]?.subtopics[lr.subIdx]) {
         const sub = DATA.chapters[lr.chapIdx].subtopics[lr.subIdx];
         lastReadBox.style.display = 'block';
-        lastReadBox.innerHTML = `<span>📌 Sambung Bacaan:</span><strong>${esc(sub.title)} (Hlm. ${esc(sub.page_range)})</strong>`;
+        lastReadBox.innerHTML = `<span>Sambung Bacaan</span><strong>${esc(sub.title)} (Hlm. ${esc(sub.page_range)})</strong>`;
         lastReadBox.onclick = () => {
           jumpToSubtopic(lr.chapIdx, lr.subIdx, 'layer1');
           closeSidebar();
@@ -308,7 +428,7 @@
 
     try {
       localStorage.setItem(
-        STORAGE_KEYS.lastRead,
+        BOOKS[state.bookId].lastReadKey,
         JSON.stringify({ chapIdx: state.chapIdx, subIdx: state.subIdx })
       );
     } catch (_) {}
@@ -331,20 +451,35 @@
 
   // ==================== VIEW 1: LAYER 1 (FULL BILINGUAL READER) ====================
   function renderHeroBanner() {
+    const book = BOOKS[state.bookId];
+    const chapCount = (DATA.chapters || []).length;
+    const subCount = (DATA.chapters || []).reduce((acc, c) => acc + (c.subtopics || []).length, 0);
+    const totalItems = DATA.total_items || (DATA.chapters || []).reduce(
+      (acc, c) => acc + (c.subtopics || []).reduce((a2, s) => a2 + (s.arabic_items || []).length, 0),
+      0
+    );
+    const otherId = state.bookId === 'book03' ? 'book05' : 'book03';
+    const otherBook = BOOKS[otherId];
     return `<section class="hero-cover-card">
-      <img src="./images/cover-book.png" alt="Kulit Kitab Kalimāt fī al-Wasaṭiyyah" class="hero-cover-img">
+      <img src="${esc(book.cover)}" alt="${esc(book.coverAlt)}" class="hero-cover-img">
       <div>
-        <div class="hero-meta-badge">EDISI DIGITAL DWIBAHASA • CETAKAN KE-3 DĀR AL-SYURŪQ (2011M)</div>
-        <h1 class="hero-title">${esc(DATA.title_ms || 'Asas-asas Islam Wasatiy dan Ciri-cirinya')}</h1>
-        <div class="hero-title-ar">${esc(formatAr(DATA.title_ar || ''))}</div>
-        <div style="font-size:0.9rem;color:var(--text-secondary);">Karya: <strong>${esc(DATA.author || 'Prof. Dr. Yūsuf al-Qaraḍāwī')}</strong></div>
+        <div class="hero-meta-badge">${esc(book.heroBadge)}</div>
+        <h1 class="hero-title">${esc(DATA.title_ms || book.brandName)}</h1>
+        <div class="hero-title-ar" dir="rtl" lang="ar">${esc(formatAr(DATA.title_ar || ''))}</div>
+        <div style="font-size:0.9rem;color:var(--text-secondary);">Karya: <strong>${esc(DATA.author || '')}</strong></div>
         <div class="hero-stats-row">
-          <span class="stat-pill">📚 8 Bab &amp; 18 Subtopik</span>
-          <span class="stat-pill">📝 308 Perenggan Dwibahasa</span>
-          <span class="stat-pill">✨ Tasykil Penuh ${esc(DATA.harakat_pct || 83.1)}%</span>
-          <span class="stat-pill">⚖️ 30 Mercu Tanda al-Wasaṭiyyah</span>
+          <span class="stat-pill">${chapCount} Bab &amp; ${subCount} Subtopik</span>
+          <span class="stat-pill">${totalItems} Perenggan Dwibahasa</span>
+          <span class="stat-pill">Tasykil Penuh ${esc(DATA.harakat_pct || 78)}%</span>
+          <span class="stat-pill">${esc(book.highlightStat)}</span>
         </div>
-        <p class="hero-credit-line">✍️ Suntingan dan susunan web-PWA oleh: <strong>@Nagieb.SY</strong></p>
+        <div class="hero-switch-bar">
+          <span style="font-size:0.82rem;color:var(--text-muted);">Koleksi Siri Asas Islam Wasatiy:</span>
+          <button class="chip-btn active" id="btnHeroSwitchOther" type="button" data-switch-book="${esc(otherId)}">
+            ${otherId === 'book05' ? 'Buka Risalah 2: Dr. Wahbah al-Zuḥaylī →' : '← Kembali ke Risalah 1: Dr. Yūsuf al-Qaraḍāwī'}
+          </button>
+        </div>
+        <p class="hero-credit-line">Suntingan dan susunan web-PWA oleh <strong>@Nagieb.SY</strong></p>
       </div>
     </section>`;
   }
@@ -368,8 +503,8 @@
         </button>
       </div>
       <div class="toolbar-group">
-        <button class="tool-pill tool-pill-tts" id="btnTtsPlayAll" type="button">▶ Dengar Arab</button>
-        <button class="tool-pill" id="btnSubUsrahCopy" type="button">📋 Salin Teks Usrah</button>
+        <button class="tool-pill tool-pill-tts" id="btnTtsPlayAll" type="button">${ICONS.play}<span>Dengar Arab</span></button>
+        <button class="tool-pill" id="btnSubUsrahCopy" type="button">${ICONS.copy}<span>Salin Teks Usrah</span></button>
       </div>
     </div>`;
   }
@@ -417,8 +552,8 @@
 
       itemsHtml += `<article class="reader-card kind-${esc(kind)}">
         <div class="card-meta-bar">
-          <span class="card-kind-tag">${esc(kindLabel[kind] || 'Perenggan')} ${arObj.page ? `• Hlm. ${esc(arObj.page)}` : ''}</span>
-          ${arObj.text ? `<button class="btn-speak-ar" type="button" data-idx="${i}" title="Dengar sebutan Arab perenggan ini">🔊 Dengar</button>` : ''}
+          <span class="card-kind-tag">${esc(kindLabel[kind] || 'Perenggan')} ${arObj.page ? `· Hlm. ${esc(arObj.page)}` : ''}</span>
+          ${arObj.text ? `<button class="btn-speak-ar" type="button" data-idx="${i}" title="Dengar sebutan Arab perenggan ini">${ICONS.volume}<span>Dengar</span></button>` : ''}
         </div>
         <div class="bilingual-grid ${gridClass}">
           ${state.langMode !== 'arab' ? `<div class="text-ms">${esc(msObj.text)}</div>` : ''}
@@ -431,7 +566,7 @@
     let fnHtml = '';
     if (sub.footnotes && sub.footnotes.length) {
       fnHtml = `<section class="footnotes-box">
-        <h3>📎 Nota Kaki &amp; Takhrij (${sub.footnotes.length})</h3>
+        <h3>Nota Kaki &amp; Takhrij (${sub.footnotes.length})</h3>
         ${sub.footnotes.map((fn) => `<div class="fn-item">
           ${state.langMode !== 'melayu' && fn.ar ? `<div class="fn-ar" dir="rtl">${esc(formatAr(fn.ar))}</div>` : ''}
           ${state.langMode !== 'arab' && fn.ms ? `<div class="fn-ms">${esc(fn.ms)}</div>` : ''}
@@ -445,7 +580,7 @@
         ${prev ? `<button class="btn-outline" id="btnPrevSub" type="button">← ${esc(prev.title)}</button>` : ''}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-outline" id="btnGoSummaryThis" type="button">📝 Intisari &amp; Kuiz</button>
+        <button class="btn-outline" id="btnGoSummaryThis" type="button">Intisari &amp; Kuiz</button>
         ${next ? `<button class="btn-primary-emerald" id="btnNextSub" type="button">${esc(next.title)} →</button>` : ''}
       </div>
     </div>`;
@@ -501,17 +636,23 @@
     document.getElementById('btnPrevSub')?.addEventListener('click', () => prev && jumpToSubtopic(prev.ci, prev.si, 'layer1'));
     document.getElementById('btnNextSub')?.addEventListener('click', () => next && jumpToSubtopic(next.ci, next.si, 'layer1'));
     document.getElementById('btnGoSummaryThis')?.addEventListener('click', () => setMode('quiz'));
+    document.getElementById('btnHeroSwitchOther')?.addEventListener('click', (e) => {
+      switchBook(e.currentTarget.dataset.switchBook, 0, 0, 'layer1');
+    });
   }
 
-  // ==================== VIEW 2: SUMMARY & 12 MODULES ====================
+  // ==================== VIEW 2: SUMMARY & MODULES ====================
   function renderLayer2Summary() {
+    const chapCount = (DATA.chapters || []).length;
+    const subCount = (DATA.chapters || []).reduce((acc, c) => acc + (c.subtopics || []).length, 0);
+    const modCount = (EXTRAS.modules || []).length;
     let chapCards = DATA.chapters.map((ch, ci) => {
       const subsHtml = ch.subtopics.map((sub, si) => {
         const pts = (sub.summary_points || []).map((p) => `<li>${esc(p)}</li>`).join('');
         return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <strong style="color:var(--gold-soft);">${esc(sub.title)}</strong>
-            <button class="chip-btn" type="button" data-jump-c="${ci}" data-jump-s="${si}">📖 Baca Teks</button>
+            <button class="chip-btn" type="button" data-jump-c="${ci}" data-jump-s="${si}">Baca Teks →</button>
           </div>
           <ul style="margin:6px 0 0 18px;padding:0;font-size:0.88rem;color:var(--text-secondary);">${pts}</ul>
         </div>`;
@@ -527,26 +668,26 @@
     let modCards = (EXTRAS.modules || []).map((m) => `
       <div class="info-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="badge-tag">${esc(m.num)} • ${esc(m.level)}</span>
-          <span style="font-size:0.78rem;color:var(--text-muted);">⏱️ ${esc(m.duration)}</span>
+          <span class="badge-tag">${esc(m.num)} · ${esc(m.level)}</span>
+          <span style="font-size:0.78rem;color:var(--text-muted);">${esc(m.duration)}</span>
         </div>
         <h3 style="margin:4px 0;">${esc(m.title)}</h3>
         <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">${esc(m.summary)}</p>
         <ul style="margin:4px 0 6px 18px;padding:0;font-size:0.84rem;color:var(--text-muted);">
           ${(m.objectives || []).map((o) => `<li>${esc(o)}</li>`).join('')}
         </ul>
-        <button class="btn-outline" type="button" data-jump-c="${m.chapIdx}" data-jump-s="${m.subIdx}">📖 Buka Bahagian Berkaitan</button>
+        <button class="btn-outline" type="button" data-jump-c="${m.chapIdx}" data-jump-s="${m.subIdx}">Buka Bahagian Berkaitan →</button>
       </div>
     `).join('');
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>📝 Ringkasan Eksekutif &amp; 12 Modul Pengajian Usrah</h2>
-        <p style="margin:0;color:var(--text-secondary);">Himpunan inti pati bagi kesemua 8 bab dan 18 subtopik bersama silibus pengajian berstruktur 12 modul.</p>
+        <h2>Ringkasan Eksekutif &amp; ${modCount} Modul Pengajian Usrah</h2>
+        <p style="margin:0;color:var(--text-secondary);">Himpunan inti pati bagi kesemua ${chapCount} bab dan ${subCount} subtopik bersama silibus pengajian berstruktur ${modCount} modul (${esc(DATA.title)}).</p>
       </div>
-      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">🎓 12 Modul Usrah &amp; Tadabbur Manhaj al-Wasaṭiyyah</h3>
+      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">${modCount} Modul Usrah &amp; Tadabbur Manhaj al-Wasaṭiyyah</h3>
       <div class="card-grid-2" style="margin-bottom:26px;">${modCards}</div>
-      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">📑 Ringkasan Terperinci Mengikut Bab</h3>
+      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">Ringkasan Terperinci Mengikut Bab</h3>
       <div style="display:flex;flex-direction:column;gap:14px;">${chapCards}</div>
     `;
 
@@ -555,33 +696,34 @@
     });
   }
 
-  // ==================== VIEW 3: LAYER 3 (47 MUTIARA HIKMAH) ====================
+  // ==================== VIEW 3: LAYER 3 (MUTIARA HIKMAH) ====================
   function renderLayer3Quotes() {
     const quotes = DATA.quotes || [];
     const html = quotes.map((q) => `
-      <div class="info-card" style="border-left:4px solid var(--gold);">
+      <div class="info-card" style="border-left:3px solid var(--gold);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span class="badge-tag">Hikmah #${esc(q.id)} • ${esc(q.topic)}</span>
+          <span class="badge-tag">Hikmah #${esc(q.id)} · ${esc(q.topic)}</span>
         </div>
         ${q.arabic ? `<div class="text-ar" dir="rtl" style="font-size:1.25rem;line-height:1.9;">${esc(formatAr(q.arabic))}</div>` : ''}
         <p style="margin:0;font-size:0.93rem;">${esc(q.text)}</p>
-        <div style="font-size:0.83rem;color:var(--emerald);background:rgba(52,211,153,0.08);padding:8px 10px;border-radius:8px;">
-          <strong>💡 Pengajaran:</strong> ${esc(q.lesson)}
+        <div style="font-size:0.83rem;color:var(--emerald);background:rgba(62,207,155,0.07);padding:9px 12px;border-radius:8px;">
+          <strong>Pengajaran:</strong> ${esc(q.lesson)}
         </div>
       </div>
     `).join('');
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>💎 47 Mutiara Hikmah &amp; Prinsip Teras al-Wasaṭiyyah</h2>
-        <p style="margin:0;color:var(--text-secondary);">Petikan hikmah terpilih dalam bahasa Arab dan Bahasa Melayu daripada kitab Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah.</p>
+        <h2>${quotes.length} Mutiara Hikmah &amp; Prinsip Teras al-Wasaṭiyyah</h2>
+        <p style="margin:0;color:var(--text-secondary);">Petikan hikmah terpilih dalam bahasa Arab dan Bahasa Melayu daripada kitab <em>${esc(DATA.title)}</em> (${esc(DATA.author)}).</p>
       </div>
       <div class="card-grid-2">${html}</div>
     `;
   }
 
-  // ==================== VIEW 4: INFOGRAPHICS (6 SVG DIAGRAMS + FLEX CARDS) ====================
+  // ==================== VIEW 4: INFOGRAPHICS ====================
   function renderInfographicsView() {
+    const book = BOOKS[state.bookId];
     const infos = EXTRAS.infographics || [];
     const html = infos.map((inf) => {
       const panelsHtml = (inf.panels || []).length
@@ -601,7 +743,7 @@
       <div class="info-card">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <span class="badge-tag">INFOGRAFIK INTERAKTIF</span>
-          <button class="chip-btn" type="button" data-jump-c="${inf.chapIdx}" data-jump-s="${inf.subIdx}">📖 Baca Huraian →</button>
+          <button class="chip-btn" type="button" data-jump-c="${inf.chapIdx}" data-jump-s="${inf.subIdx}">Baca Huraian →</button>
         </div>
         <h3 style="margin:4px 0 2px;">${esc(inf.title)}</h3>
         <div style="font-size:0.84rem;color:var(--gold);margin-bottom:6px;">${esc(inf.subtitle)}</div>
@@ -615,8 +757,8 @@
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>🗺️ Peta Konsep &amp; Infografik al-Wasaṭiyyah (6 Rajah)</h2>
-        <p style="margin:0;color:var(--text-secondary);">Visualisasi neraca keseimbangan, 5 manifestasi Islam, sejarah pemikiran al-Qaraḍāwī, 30 mercu tanda, dan 8 cabang fiqh baharu.</p>
+        <h2>Peta Konsep &amp; Infografik al-Wasaṭiyyah (${infos.length} Rajah)</h2>
+        <p style="margin:0;color:var(--text-secondary);">${esc(book.infoSubtitle)}</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:18px;">${html}</div>
     `;
@@ -640,7 +782,7 @@
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>📚 Glosari Istilah Ilmiah al-Wasaṭiyyah (${list.length} Entri)</h2>
+        <h2>Glosari Istilah Ilmiah al-Wasaṭiyyah (${list.length} Entri)</h2>
         <p style="margin:0;color:var(--text-secondary);">Kamus dwibahasa istilah teras al-Wasaṭiyyah, usul fiqh, dan peradaban berpandukan transliterasi JAKIM–DBP.</p>
       </div>
       <div class="filter-row">
@@ -682,9 +824,9 @@
   // ==================== VIEW 6: ARCHIVE (DALIL, SCHOLARS, BIBLIOGRAPHY) ====================
   function renderArchiveView() {
     const tabs = [
-      { id: 'references', label: `📖 Indeks Dalil Al-Quran & Hadis (${(EXTRAS.references || []).length})` },
-      { id: 'scholars', label: `🎓 Tokoh & Aliran Pemikiran (${(EXTRAS.scholars || []).length})` },
-      { id: 'bibliography', label: `📚 Bibliografi & Sumber Rujukan` }
+      { id: 'references', label: `Indeks Dalil Al-Quran & Hadis (${(EXTRAS.references || []).length})` },
+      { id: 'scholars', label: `Tokoh & Aliran Pemikiran (${(EXTRAS.scholars || []).length})` },
+      { id: 'bibliography', label: `Bibliografi & Sumber Rujukan` }
     ];
 
     let bodyHtml = '';
@@ -699,7 +841,7 @@
             <div class="text-ar" dir="rtl" style="font-size:1.22rem;line-height:1.85;">${esc(formatAr(r.text))}</div>
             <p style="margin:0;font-size:0.87rem;color:var(--text-secondary);">${esc(r.meaning)}</p>
             <div>
-              <button class="btn-outline" type="button" data-jump-c="${r.chapIdx}" data-jump-s="${r.subIdx}">📖 Lihat Konteks dalam Kitab →</button>
+              <button class="btn-outline" type="button" data-jump-c="${r.chapIdx}" data-jump-s="${r.subIdx}">Lihat Konteks dalam Kitab →</button>
             </div>
           </div>
         `).join('')}
@@ -729,10 +871,11 @@
       </div>`;
     }
 
+    const book = BOOKS[state.bookId];
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>🏛️ Arkib Dalil, Tokoh Sarjana &amp; Bibliografi Kitab</h2>
-        <p style="margin:0;color:var(--text-secondary);">Himpunan nas al-Quran, hadis sahih berpandukan 23 nota kaki asal, profil tokoh ilmuwan, serta senarai rujukan kitab muktabar.</p>
+        <h2>Arkib Dalil, Tokoh Sarjana &amp; Bibliografi Kitab</h2>
+        <p style="margin:0;color:var(--text-secondary);">${esc(book.archiveSubtitle)}</p>
       </div>
       <div class="subtabs-row">
         ${tabs.map((t) => `<button class="chip-btn ${state.archiveTab === t.id ? 'active' : ''}" data-atab="${t.id}" type="button">${t.label}</button>`).join('')}
@@ -813,7 +956,7 @@
             if (val === q.answer) cls += ' correct';
             else if (userAns === val) cls += ' wrong';
           }
-          return `<button class="${cls}" type="button" data-qtf="${esc(q.id)}" data-val="${val}">${val ? '✅ Benar / Tepat' : '❌ Palsu / Tidak Tepat'}</button>`;
+          return `<button class="${cls}" type="button" data-qtf="${esc(q.id)}" data-val="${val}">${val ? 'Benar / Tepat' : 'Palsu / Tidak Tepat'}</button>`;
         }).join('');
       } else if (q.type === 'multi') {
         const picked = Array.isArray(userAns) ? userAns : [];
@@ -850,7 +993,7 @@
         ? (isQuestionCorrect(q)
             ? `<span class="badge-tag" style="border-color:#10B981;color:#34D399;">✓ Tepat</span>`
             : showSchema
-              ? `<span class="badge-tag">📖 Skema Terbuka</span>`
+              ? `<span class="badge-tag">Skema Terbuka</span>`
               : `<span class="badge-tag" style="border-color:#F43F5E;color:#FB7185;">✗ Semak Huraian</span>`)
         : `<span class="badge-tag">${esc(q.type.toUpperCase())}</span>`;
 
@@ -862,8 +1005,8 @@
         <div style="font-weight:600;margin-bottom:8px;">${esc(q.question)}</div>
         ${body}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-          <button class="chip-btn" type="button" data-qcheck="${esc(q.id)}">✔️ Semak Jawapan</button>
-          <button class="chip-btn" type="button" data-jump-c="${q.refChap}" data-jump-s="${q.refSub}">📖 Rujuk Teks Kitab</button>
+          <button class="chip-btn" type="button" data-qcheck="${esc(q.id)}">Semak Jawapan</button>
+          <button class="chip-btn" type="button" data-jump-c="${q.refChap}" data-jump-s="${q.refSub}">Rujuk Teks Kitab →</button>
         </div>
         ${checked ? `<div class="quiz-explanation"><strong>Huraian:</strong> ${esc(q.explanation)}</div>` : ''}
       </div>`;
@@ -871,13 +1014,13 @@
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>🎯 Kuiz Penilaian Interaktif al-Wasaṭiyyah (40 Soalan • 5 Format)</h2>
-        <p style="margin:0;color:var(--text-secondary);">Mengandungi 4 bahagian soalan objektif, benar/palsu, aneka pilihan, padanan, dan isi tempat kosong. Skor bahagian ini: <strong>${totalCorrect}/${questions.length}</strong> (Disemak: ${totalAnswered}).</p>
+        <h2>Kuiz Penilaian Interaktif (${QUIZ_LIST.length} Soalan · 5 Format)</h2>
+        <p style="margin:0;color:var(--text-secondary);">Mengandungi ${QUIZ_GROUPS.length} bahagian soalan objektif, benar/palsu, aneka pilihan, padanan, dan isi tempat kosong bagi <em>${esc(DATA.title)}</em>. Skor bahagian ini: <strong>${totalCorrect}/${questions.length}</strong> (Disemak: ${totalAnswered}).</p>
       </div>
       <div class="quiz-group-tabs">${groupCards}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-        <button class="btn-outline" id="btnToggleQuizSchema" type="button">${showSchema ? '🔒 Tutup Skema Jawapan' : '🔓 Buka Skema Jawapan'}</button>
-        <button class="btn-outline" id="btnResetQuizGroup" type="button">🔄 Set Semula Bahagian Ini</button>
+        <button class="btn-outline" id="btnToggleQuizSchema" type="button">${showSchema ? 'Tutup Skema Jawapan' : 'Buka Skema Jawapan'}</button>
+        <button class="btn-outline" id="btnResetQuizGroup" type="button">Set Semula Bahagian Ini</button>
       </div>
       ${qHtml}
     `;
@@ -981,6 +1124,7 @@
     else if (state.mode === 'glossary') renderGlossaryView();
     else if (state.mode === 'archive') renderArchiveView();
     else if (state.mode === 'quiz') renderQuizView();
+    updateReadingProgress();
   }
 
   // ==================== MODALS & GLOBAL SEARCH ====================
@@ -1005,57 +1149,109 @@
 
   function openSpotlightModal() {
     const body = document.getElementById('spotlightBody');
+    const titleEl = document.getElementById('spotlightTitle');
+    const book = BOOKS[state.bookId];
+    if (titleEl) titleEl.textContent = book.spotlightTitle;
     if (body) {
-      const landmarksSummary = [
-        "1. Kefahaman Islam syumul meliputi akidah, syariat, akhlak & tamadun.",
-        "2. Rujukan utama: Al-Quran dan Al-Sunnah sahihah dalam kerangka maqāṣid.",
-        "3. Penguasaan Bahasa Arab, balaghah & aliran pemikiran manusia.",
-        "4. Nilai rabbāniyyah, tasawuf hakiki & kemuliaan akhlak individu-sosial.",
-        "5. Pembaharuan fiqh al-Quran dan fiqh kenabian secara bersepadu.",
-        "6. Mengamalkan Fiqh al-Awlawiyyāt & menghidupkan ijtihad muktabar.",
-        "7. Mengimbangi perkara tetap (thawābit) & perkara berubah (mutaghayyirāt).",
-        "8. Manhaj al-Taysīr dalam fatwa tanpa melampaui prinsip qat‘ī.",
-        "9. Manhaj al-Tabsyīr (berita gembira) dalam dakwah berhikmah.",
-        "10. Pendekatan beransur-ansur yang bijaksana (al-tadarruj al-ḥakīm).",
-        "11. Kesepaduan keperluan roh, akal, jasad & emosi insan.",
-        "12. Mengutamakan perdamaian sejagat dalam hubungan antarabangsa.",
-        "13. Jihad sebagai pembela kebenaran, bukan pencerobohan.",
-        "14. Mengiktiraf hak warga minoriti agama (muwāṭinūn).",
-        "15. Memuliakan akal sebagai asas penerimaan wahyu.",
-        "16. Tiada pertentangan antara al-naql al-ṣaḥīḥ dan al-‘aql al-ṣarīḥ.",
-        "17. Nilai keadilan, syura, kebebasan sivil & masyarakat madani.",
-        "18. Memuliakan wanita & memelihara institusi keluarga berpasangan.",
-        "19. Hak rakyat memilih, memuhasabah & menukar pemerintah secara aman.",
-        "20. Pembangunan ekonomi Islam berdikari & pengagihan adil.",
-        "21. Kesatuan umat Islam & komitmen kesetiaan (al-walā’) sesama Muslim.",
-        "22. Memperakui kepelbagaian (ta‘addudiyyah) sebagai sunnatullah.",
-        "23. Mengharamkan sikap mudah mengkafir (takfīr) & memfasik (tafsīq).",
-        "24. Membela minoriti Muslim menerusi fiqh khas tanpa keterasingan.",
-        "25. Kewujudan bersama secara aman & dialog beradab (al-ta‘āyusy).",
-        "26. Pengislahan masyarakat bermula dari pembaikan dalaman diri insan.",
-        "27. Memakmurkan bumi, pembangunan lestari & pemeliharaan alam.",
-        "28. Menyantuni kepelbagaian gerakan dakwah dengan timbangan adil.",
-        "29. Mengamalkan 8 Fiqh Baharu (Sunan al-Kawn, Maqāṣid, Ma’ālāt, Muwāzanāt, Ikhtilāf, Ḥaḍārī, Taghyīr, al-Wāqi‘).",
-        "30. Bersikap seimbang dan kritis terhadap warisan ilmu silam (al-turāth)."
-      ];
-      body.innerHTML = `
-        <p class="modal-lead">Teras utama buku <em>Asas-asas Islam Wasatiy dan Ciri-cirinya</em> (<em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em>) ialah penggarisan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> sebagai pedoman amali umat:</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">
-          ${landmarksSummary.map((item) => `<div style="padding:8px 11px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:0.84rem;">${esc(item)}</div>`).join('')}
-        </div>
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-primary-emerald" id="btnSpotReadBab6" type="button">📖 Buka Bab 6 (Mercu Tanda 1–15)</button>
-          <button class="btn-outline" id="btnSpotReadBab7" type="button">📖 Buka Bab 7 (Mercu Tanda 16–30)</button>
-        </div>
-      `;
-      document.getElementById('btnSpotReadBab6')?.addEventListener('click', () => {
-        closeAllModals();
-        jumpToSubtopic(5, 1, 'layer1');
-      });
-      document.getElementById('btnSpotReadBab7')?.addEventListener('click', () => {
-        closeAllModals();
-        jumpToSubtopic(6, 0, 'layer1');
-      });
+      if (state.bookId === 'book05') {
+        const pillars05 = [
+          "Asas 1: Wasaṭiyyah Islam — keseimbangan & keadilan antara dua ekstrem (al-ifrāṭ & al-tafrīṭ).",
+          "Asas 2: Samāḥah Islam — kelapangan al-ḥanīfiyyah al-samḥah tanpa kesempitan mahupun paksaan.",
+          "Asas 3: Dialog Konstruktif (al-Ḥiwār al-Bannā’) — hujah hikmah mengikut al-Naḥl: 125 & al-‘Ankabūt: 46."
+        ];
+        const horizons05 = [
+          "1. Meraikan Fitrah Manusia (dīn al-fiṭrah: jasad & roh).",
+          "2. Mengakui Naluri Manusia (hias & nikah halal; tolak kerahiban).",
+          "3. Teras Akidah Seimbang (ikhtiar bebas dalam sunnatullah).",
+          "4. Syariat Ibadah Mudah & Membina Solidariti Sosial.",
+          "5. Kestabilan Keluarga Muslim (mīthāqan ghalīẓan).",
+          "6. Tanggungjawab Sivil Adil & Jenayah (qisas, diat, maaf).",
+          "7. Pengaruh Niat (al-umūr bi maqāṣidihā & sadd al-dharā’i‘).",
+          "8. Hubungan Antarabangsa (perdamaian asas; beza keganasan vs jihad).",
+          "9. Ekonomi Pertengahan (hak individu + zakat & lā ḍarar).",
+          "10. Pemerintahan Soleh (keadilan, syura & tolak istibdād).",
+          "11. Pendidikan Seimbang (tazkiyah jiwa, akal, ilmu & jasad).",
+          "12. Dakwah Berterusan Penuh Hikmah & Qudwah Ḥasanah.",
+          "13. Fiqh Peradaban (al-Fiqh al-Ḥaḍārī: aṣālah + mu‘āṣarah)."
+        ];
+        body.innerHTML = `
+          <p class="modal-lead">Kerangka utama risalah <em>Wasaṭiyyat al-Islām wa Samāḥatuh</em> oleh <strong>Prof. Dr. Wahbah al-Zuḥaylī</strong> terbina di atas <strong>3 Asas Hubungan Islam</strong> dan <strong>13 Horizon Wasaṭiyyah</strong>:</p>
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px;">
+            ${pillars05.map((p) => `<div style="padding:9px 12px;border-radius:8px;background:rgba(245,196,81,0.12);border:1px solid var(--border-strong);font-size:0.86rem;font-weight:600;">${esc(p)}</div>`).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;">
+            ${horizons05.map((item) => `<div style="padding:8px 11px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:0.84rem;">${esc(item)}</div>`).join('')}
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary-emerald" id="btnSpot05Bab3" type="button">Buka Bab 3 (13 Horizon)</button>
+            <button class="btn-outline" id="btnSpot05Bab4" type="button">Buka Bab 4 (5 Teras Toleransi)</button>
+            <button class="btn-outline" id="btnSpot05Bab5" type="button">Buka Bab 5 (Dialog Konstruktif)</button>
+          </div>
+        `;
+        document.getElementById('btnSpot05Bab3')?.addEventListener('click', () => {
+          closeAllModals();
+          jumpToSubtopic(2, 0, 'layer1');
+        });
+        document.getElementById('btnSpot05Bab4')?.addEventListener('click', () => {
+          closeAllModals();
+          jumpToSubtopic(3, 1, 'layer1');
+        });
+        document.getElementById('btnSpot05Bab5')?.addEventListener('click', () => {
+          closeAllModals();
+          jumpToSubtopic(4, 0, 'layer1');
+        });
+      } else {
+        const landmarksSummary = [
+          "1. Kefahaman Islam syumul meliputi akidah, syariat, akhlak & tamadun.",
+          "2. Rujukan utama: Al-Quran dan Al-Sunnah sahihah dalam kerangka maqāṣid.",
+          "3. Penguasaan Bahasa Arab, balaghah & aliran pemikiran manusia.",
+          "4. Nilai rabbāniyyah, tasawuf hakiki & kemuliaan akhlak individu-sosial.",
+          "5. Pembaharuan fiqh al-Quran dan fiqh kenabian secara bersepadu.",
+          "6. Mengamalkan Fiqh al-Awlawiyyāt & menghidupkan ijtihad muktabar.",
+          "7. Mengimbangi perkara tetap (thawābit) & perkara berubah (mutaghayyirāt).",
+          "8. Manhaj al-Taysīr dalam fatwa tanpa melampaui prinsip qat‘ī.",
+          "9. Manhaj al-Tabsyīr (berita gembira) dalam dakwah berhikmah.",
+          "10. Pendekatan beransur-ansur yang bijaksana (al-tadarruj al-ḥakīm).",
+          "11. Kesepaduan keperluan roh, akal, jasad & emosi insan.",
+          "12. Mengutamakan perdamaian sejagat dalam hubungan antarabangsa.",
+          "13. Jihad sebagai pembela kebenaran, bukan pencerobohan.",
+          "14. Mengiktiraf hak warga minoriti agama (muwāṭinūn).",
+          "15. Memuliakan akal sebagai asas penerimaan wahyu.",
+          "16. Tiada pertentangan antara al-naql al-ṣaḥīḥ dan al-‘aql al-ṣarīḥ.",
+          "17. Nilai keadilan, syura, kebebasan sivil & masyarakat madani.",
+          "18. Memuliakan wanita & memelihara institusi keluarga berpasangan.",
+          "19. Hak rakyat memilih, memuhasabah & menukar pemerintah secara aman.",
+          "20. Pembangunan ekonomi Islam berdikari & pengagihan adil.",
+          "21. Kesatuan umat Islam & komitmen kesetiaan (al-walā’) sesama Muslim.",
+          "22. Memperakui kepelbagaian (ta‘addudiyyah) sebagai sunnatullah.",
+          "23. Mengharamkan sikap mudah mengkafir (takfīr) & memfasik (tafsīq).",
+          "24. Membela minoriti Muslim menerusi fiqh khas tanpa keterasingan.",
+          "25. Kewujudan bersama secara aman & dialog beradab (al-ta‘āyusy).",
+          "26. Pengislahan masyarakat bermula dari pembaikan dalaman diri insan.",
+          "27. Memakmurkan bumi, pembangunan lestari & pemeliharaan alam.",
+          "28. Menyantuni kepelbagaian gerakan dakwah dengan timbangan adil.",
+          "29. Mengamalkan 8 Fiqh Baharu (Sunan al-Kawn, Maqāṣid, Ma’ālāt, Muwāzanāt, Ikhtilāf, Ḥaḍārī, Taghyīr, al-Wāqi‘).",
+          "30. Bersikap seimbang dan kritis terhadap warisan ilmu silam (al-turāth)."
+        ];
+        body.innerHTML = `
+          <p class="modal-lead">Teras utama buku <em>Asas-asas Islam Wasatiy dan Ciri-cirinya</em> (<em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em>) ialah penggarisan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> sebagai pedoman amali umat:</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">
+            ${landmarksSummary.map((item) => `<div style="padding:8px 11px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:0.84rem;">${esc(item)}</div>`).join('')}
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary-emerald" id="btnSpotReadBab6" type="button">Buka Bab 6 (Mercu Tanda 1–15)</button>
+            <button class="btn-outline" id="btnSpotReadBab7" type="button">Buka Bab 7 (Mercu Tanda 16–30)</button>
+          </div>
+        `;
+        document.getElementById('btnSpotReadBab6')?.addEventListener('click', () => {
+          closeAllModals();
+          jumpToSubtopic(5, 1, 'layer1');
+        });
+        document.getElementById('btnSpotReadBab7')?.addEventListener('click', () => {
+          closeAllModals();
+          jumpToSubtopic(6, 0, 'layer1');
+        });
+      }
     }
     openModal('modalSpotlight');
   }
@@ -1069,9 +1265,9 @@
     if (chap && sub && area) {
       const points = (sub.summary_points || []).map((p, i) => `${i + 1}. ${p}`).join('\n');
       area.value =
-        `🌿 *MUTIARA USRAH: ASAS-ASAS ISLAM WASATIY DAN CIRI-CIRINYA*\n` +
+        `🌿 *MUTIARA USRAH: ${String(DATA.title_ms || DATA.title || '').toUpperCase()}*\n` +
         `📚 ${chap.number}: ${sub.title} (Hlm. ${sub.page_range})\n` +
-        `✍️ Karya: Prof. Dr. Yūsuf al-Qaraḍāwī\n\n` +
+        `✍️ Karya: ${DATA.author}\n\n` +
         `📝 *Inti Pati Utama:*\n${points}\n\n` +
         `✍️ _Suntingan & susunan web-PWA oleh @Nagieb.SY (Rujukan al-Wasaṭiyyah)_`;
     }
@@ -1085,34 +1281,40 @@
     if (!meta || !resultsBox) return;
 
     if (q.length < 2) {
-      meta.textContent = 'Taip sekurang-kurangnya 2 aksara untuk memulakan carian dwibahasa.';
+      meta.textContent = 'Taip sekurang-kurangnya 2 aksara untuk memulakan carian dwibahasa merentasi kedua-dua risalah.';
       resultsBox.innerHTML = '';
       return;
     }
 
     const hits = [];
-    DATA.chapters.forEach((ch, ci) => {
-      ch.subtopics.forEach((sub, si) => {
-        const msLen = sub.malay_items?.length || 0;
-        for (let i = 0; i < msLen; i += 1) {
-          const ms = sub.malay_items[i]?.text || '';
-          const ar = sub.arabic_items?.[i]?.text || '';
-          if (ms.toLowerCase().includes(q) || ar.includes(raw.trim()) || stripTasykil(ar).includes(stripTasykil(raw.trim()))) {
-            hits.push({
-              tag: `${ch.number} • ${sub.title}`,
-              snippet: ms.slice(0, 175) + (ms.length > 175 ? '...' : ''),
-              ci,
-              si
-            });
-            if (hits.length >= 25) break;
+    const searchOrder = state.bookId === 'book05' ? ['book05', 'book03'] : ['book03', 'book05'];
+    for (const bid of searchOrder) {
+      const book = BOOKS[bid];
+      (book.data.chapters || []).forEach((ch, ci) => {
+        (ch.subtopics || []).forEach((sub, si) => {
+          if (hits.length >= 30) return;
+          const msLen = sub.malay_items?.length || 0;
+          for (let i = 0; i < msLen; i += 1) {
+            const ms = sub.malay_items[i]?.text || '';
+            const ar = sub.arabic_items?.[i]?.text || '';
+            if (ms.toLowerCase().includes(q) || ar.includes(raw.trim()) || stripTasykil(ar).includes(stripTasykil(raw.trim()))) {
+              hits.push({
+                bookId: bid,
+                tag: `[${book.shortLabel}] ${ch.number} • ${sub.title}`,
+                snippet: ms.slice(0, 175) + (ms.length > 175 ? '...' : ''),
+                ci,
+                si
+              });
+              if (hits.length >= 30) break;
+            }
           }
-        }
+        });
       });
-    });
+    }
 
     meta.textContent = `Ditemui ${hits.length} padanan teratas bagi "${raw.trim()}":`;
     resultsBox.innerHTML = hits.map((h) => `
-      <div class="search-hit" data-hit-c="${h.ci}" data-hit-s="${h.si}">
+      <div class="search-hit" data-hit-book="${esc(h.bookId)}" data-hit-c="${h.ci}" data-hit-s="${h.si}">
         <div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:4px;">${esc(h.tag)}</div>
         <div style="font-size:0.86rem;color:var(--text-secondary);">${esc(h.snippet)}</div>
       </div>
@@ -1121,7 +1323,11 @@
     resultsBox.querySelectorAll('.search-hit').forEach((el) => {
       el.addEventListener('click', () => {
         closeAllModals();
-        jumpToSubtopic(Number(el.dataset.hitC), Number(el.dataset.hitS), 'layer1');
+        const bid = el.dataset.hitBook;
+        const ci = Number(el.dataset.hitC);
+        const si = Number(el.dataset.hitS);
+        if (bid && bid !== state.bookId) switchBook(bid, ci, si, 'layer1');
+        else jumpToSubtopic(ci, si, 'layer1');
       });
     });
   }
@@ -1142,6 +1348,22 @@
     document.getElementById('btnQuickUsrah')?.addEventListener('click', () => {
       closeSidebar();
       openUsrahModal();
+    });
+
+    document.querySelectorAll('.risalah-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.book !== state.bookId) {
+          switchBook(tab.dataset.book, 0, 0, 'layer1');
+        }
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const nextBook = state.bookId === 'book03' ? 'book05' : 'book03';
+          switchBook(nextBook, 0, 0, 'layer1');
+          document.querySelector(`.risalah-tab[data-book="${nextBook}"]`)?.focus();
+        }
+      });
     });
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
@@ -1222,6 +1444,8 @@
       });
     });
 
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -1242,6 +1466,7 @@
 
   function init() {
     applyThemeAndFonts();
+    syncBookChrome();
     setupResizeObserver();
     bindEvents();
     renderLastRead();

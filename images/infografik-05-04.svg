@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lima Teras Toleransi Islam &amp; Dua Piagam Dialog Peradaban">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#021912"/>
+      <stop offset="55%" stop-color="#052E22"/>
+      <stop offset="100%" stop-color="#0A1F1A"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#F5C451"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <linearGradient id="crimsonGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="100%" stop-color="#4C0519"/>
+    </linearGradient>
+    <pattern id="islamicGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M20 0 L40 20 L20 40 L0 20 Z" fill="none" stroke="rgba(245,196,81,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" rx="20" fill="url(#bgGrad)"/>
+  <rect width="960" height="600" rx="20" fill="url(#islamicGrid)"/>
+  <rect x="14" y="14" width="932" height="572" rx="16" fill="none" stroke="rgba(245,196,81,0.32)" stroke-width="1.5"/>
+  <rect x="34" y="26" width="268" height="26" rx="13" fill="rgba(245,196,81,0.14)" stroke="rgba(245,196,81,0.45)"/>
+  <text x="168" y="43" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="0.9">WASAṬIYYAT AL-ISLĀM WA SAMĀḤATUH</text>
+  <text x="480" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, Plus Jakarta Sans, Segoe UI, sans-serif" font-size="23" font-weight="800">Lima Teras Toleransi Islam &amp; Dua Piagam Dialog Peradaban</text>
+  <text x="480" y="112" text-anchor="middle" fill="#F5C451" font-family="Amiri, Traditional Arabic, serif" font-size="19.5" font-weight="700">آلِيَّاتُ السَّمَاحَةِ الْخَمْسُ وَدَعَوَتَا الْقُرْآنِ لِلْحِوَارِ الْبَنَّاءِ</text>
+  <line x1="220" y1="126" x2="740" y2="126" stroke="url(#goldGrad)" stroke-width="2" opacity="0.65"/>
+  <rect x="36" y="148" width="530" height="66" rx="12" fill="#062D21" stroke="rgba(52,211,153,0.45)"/>
+  <text x="54" y="172" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.8" font-weight="800">1. Jambatan Agama</text>
+  <text x="54" y="192" text-anchor="start" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="54" dy="0">Bekerjasama menentang ateisme &amp; materialisme; al-Quran sebagai muhaymin.</tspan>
+</text>
+  <rect x="36" y="226" width="530" height="66" rx="12" fill="#062D21" stroke="rgba(52,211,153,0.45)"/>
+  <text x="54" y="250" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.8" font-weight="800">2. Kadar Kemampuan</text>
+  <text x="54" y="270" text-anchor="start" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="54" dy="0">Taklif mengikut kesanggupan; amalan berterusan walau sedikit (al-Baqarah:</tspan>
+<tspan x="54" dy="15">286).</tspan>
+</text>
+  <rect x="36" y="304" width="530" height="66" rx="12" fill="#062D21" stroke="rgba(52,211,153,0.45)"/>
+  <text x="54" y="328" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.8" font-weight="800">3. Tolak Fanatisme</text>
+  <text x="54" y="348" text-anchor="start" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="54" dy="0">Jauhi sikap takfīr tergesa-gesa &amp; larangan memaki sembahan lain (al-An‘ām:</tspan>
+<tspan x="54" dy="15">108).</tspan>
+</text>
+  <rect x="36" y="382" width="530" height="66" rx="12" fill="#062D21" stroke="rgba(52,211,153,0.45)"/>
+  <text x="54" y="406" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.8" font-weight="800">4. Tiada Paksaan</text>
+  <text x="54" y="426" text-anchor="start" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="54" dy="0">Kebebasan memilih akidah tanpa paksaan fizikal (al-Baqarah: 256).</tspan>
+</text>
+  <rect x="36" y="460" width="530" height="66" rx="12" fill="#062D21" stroke="rgba(52,211,153,0.45)"/>
+  <text x="54" y="484" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="12.8" font-weight="800">5. Tolak Keganasan</text>
+  <text x="54" y="504" text-anchor="start" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11.0" font-weight="400">
+<tspan x="54" dy="0">Pulih ekstremisme dengan dialog ulama; bezakan keganasan vs pertahanan</tspan>
+<tspan x="54" dy="15">terjajah.</tspan>
+</text>
+  <rect x="588" y="148" width="336" height="184" rx="15" fill="#064E3B" stroke="#F5C451" stroke-width="1.8"/>
+  <text x="756" y="182" text-anchor="middle" fill="#FEF08A" font-family="Outfit, sans-serif" font-size="14" font-weight="800">PIAGAM DIALOG PERTAMA</text>
+  <text x="756" y="206" text-anchor="middle" fill="#34D399" font-family="Amiri, serif" font-size="16" font-weight="700">Surah al-Naḥl: 125</text>
+  <line x1="612" y1="220" x2="900" y2="220" stroke="rgba(245,196,81,0.35)"/>
+  <text x="756" y="248" text-anchor="middle" fill="#ECFDF5" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="12.0" font-weight="400">
+<tspan x="756" dy="0">Seruan dakwah sesama Muslim &amp;</tspan>
+<tspan x="756" dy="19">manusia sejagat dengan hikmah,</tspan>
+<tspan x="756" dy="19">nasihat yang baik, dan perbahasan</tspan>
+<tspan x="756" dy="19">terbaik.</tspan>
+</text>
+  <rect x="588" y="350" width="336" height="176" rx="15" fill="url(#crimsonGrad)" stroke="#FB7185" stroke-width="1.5"/>
+  <text x="756" y="384" text-anchor="middle" fill="#FECDD3" font-family="Outfit, sans-serif" font-size="14" font-weight="800">PIAGAM DIALOG KEDUA</text>
+  <text x="756" y="408" text-anchor="middle" fill="#FDA4AF" font-family="Amiri, serif" font-size="16" font-weight="700">Surah al-‘Ankabūt: 46</text>
+  <line x1="612" y1="422" x2="900" y2="422" stroke="rgba(253,164,175,0.35)"/>
+  <text x="756" y="450" text-anchor="middle" fill="#FFE4E6" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="12.0" font-weight="400">
+<tspan x="756" dy="0">Adab dialog khusus bersama Ahli</tspan>
+<tspan x="756" dy="19">Kitab dengan cara terbaik kecuali</tspan>
+<tspan x="756" dy="19">terhadap pihak yang melampaui batas</tspan>
+<tspan x="756" dy="19">zalim.</tspan>
+</text>
+</svg>

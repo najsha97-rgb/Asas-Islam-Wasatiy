@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v4';
+const CACHE_NAME = 'kalimat-wasatiyyah-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -8,16 +8,24 @@ const ASSETS = [
   './data/wasatiyyah_data.js',
   './data/wasatiyyah_extras.js',
   './data/wasatiyyah_quiz.js',
+  './data/wasatiyyah05_data.js',
+  './data/wasatiyyah05_extras.js',
+  './data/wasatiyyah05_quiz.js',
   './icons/favicon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './images/cover-book.png',
+  './images/cover-book-05.png',
   './images/infografik-01.svg',
   './images/infografik-02.svg',
   './images/infografik-03.svg',
   './images/infografik-04.svg',
   './images/infografik-05.svg',
-  './images/infografik-06.svg'
+  './images/infografik-06.svg',
+  './images/infografik-05-01.svg',
+  './images/infografik-05-02.svg',
+  './images/infografik-05-03.svg',
+  './images/infografik-05-04.svg'
 ];
 
 self.addEventListener('install', (event) => {
