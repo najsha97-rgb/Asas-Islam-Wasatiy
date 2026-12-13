@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#042F21">
+  <meta name="description" content="Aplikasi Web PWA Dwibahasa (Arab Berbaris Penuh &amp; Bahasa Melayu Akademik): Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah wa Ma‘ālimuhā oleh Prof. Dr. Yūsuf al-Qaraḍāwī.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah | Prof. Dr. Yūsuf al-Qaraḍāwī</title>
+
+  <!-- Open Graph / WhatsApp / Telegram Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://najsha97-rgb.github.io/Asas-Islam-Wasatiy/">
+  <meta property="og:title" content="Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah | Prof. Dr. Yūsuf al-Qaraḍāwī">
+  <meta property="og:description" content="Aplikasi Web PWA Dwibahasa (Arab Bertasykil 83.1% &amp; Bahasa Melayu Akademik JAKIM–DBP): 8 Bab, 18 Subtopik, 30 Mercu Tanda, 6 Infografik &amp; 40 Soalan Kuiz.">
+  <meta property="og:image" content="https://najsha97-rgb.github.io/Asas-Islam-Wasatiy/icons/icon-512.png">
+  <meta property="og:image:type" content="image/png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah | Prof. Dr. Yūsuf al-Qaraḍāwī">
+  <meta name="twitter:description" content="Aplikasi Web PWA Dwibahasa: Kata-Kata Mengenai Wasaṭiyyah Islam dan Ciri-Cirinya karya Prof. Dr. Yūsuf al-Qaraḍāwī.">
+  <meta name="twitter:image" content="https://najsha97-rgb.github.io/Asas-Islam-Wasatiy/icons/icon-512.png">
+
+  <link rel="icon" type="image/png" href="./icons/favicon.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="top-header" id="topHeader">
+    <div class="header-main-row">
+      <div class="topbar-start">
+        <button class="btn-icon mobile-menu-btn" id="mobileMenuToggle" type="button" title="Buka Menu Kandungan" aria-label="Buka Menu Kandungan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-wrapper" id="brandHomeBtn" role="button" tabindex="0" title="Kembali ke Halaman Utama Kitab">
+          <img src="./icons/icon-192.png" alt="Logo Kalimāt fī al-Wasaṭiyyah" class="brand-logo-img">
+          <div class="brand-title">
+            <span class="brand-name">Kalimāt fī al-Wasaṭiyyah</span>
+            <span class="sub">كَلِمَاتٌ فِي الْوَسَطِيَّةِ • DR. YŪSUF AL-QARAḌĀWĪ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="btn-pill-gold" id="btnHeaderSpotlight" type="button" title="30 Mercu Tanda &amp; 8 Fiqh Baharu">
+          <span>⚖️</span><span class="hide-sm">30 Mercu Tanda</span>
+        </button>
+        <button class="btn-icon btn-translit-pill" id="openTranslitBtn" type="button" title="Panduan Transliterasi Arab–Rumi JAKIM–DBP" aria-label="Panduan Transliterasi">
+          <span>🔤</span><span class="hide-md">Transliterasi</span>
+        </button>
+        <button class="btn-icon" id="btnHeaderSearch" type="button" title="Carian Dwibahasa (Ctrl+K)" aria-label="Carian Dwibahasa">🔍</button>
+        <button class="btn-icon" id="btnFontDec" type="button" title="Kecilkan Saiz Tulisan">A-</button>
+        <button class="btn-icon" id="btnFontInc" type="button" title="Besarkan Saiz Tulisan">A+</button>
+        <button class="btn-icon" id="themeToggle" type="button" title="Tukar Tema Terang/Gelap">☀️</button>
+      </div>
+    </div>
+
+    <nav class="header-mode-tabs" id="modeTabsBar" aria-label="Mod Paparan Utama">
+      <button class="mode-tab active" data-mode="layer1" type="button">📖 Versi Penuh</button>
+      <button class="mode-tab" data-mode="layer2" type="button">📝 Ringkasan &amp; Modul</button>
+      <button class="mode-tab" data-mode="layer3" type="button">💎 Mutiara Hikmah</button>
+      <button class="mode-tab" data-mode="infographics" type="button">🗺️ Peta &amp; Infografik</button>
+      <button class="mode-tab" data-mode="glossary" type="button">📚 Glosari (24)</button>
+      <button class="mode-tab" data-mode="archive" type="button">🏛️ Arkib &amp; Dalil</button>
+      <button class="mode-tab" data-mode="quiz" type="button">🎯 Kuiz (40)</button>
+    </nav>
+  </header>
+
+  <div class="app-container">
+    <aside class="app-sidebar" id="appSidebar" aria-label="Senarai Bab dan Subtopik">
+      <div class="sidebar-top-tools">
+        <div class="sidebar-search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tapis bab atau subtopik..." autocomplete="off">
+          <button class="btn-clear-search" id="btnClearSearch" type="button" title="Padam carian" style="display:none;">✕</button>
+        </div>
+        <div id="lastReadBox" class="last-read-box" style="display:none;"></div>
+        <div class="sidebar-quick-actions">
+          <button class="quick-chip" id="btnQuickUsrah" type="button">📋 Salin Teks Usrah</button>
+          <button class="quick-chip quick-chip-gold" id="btnQuickCover" type="button">📕 Info Kitab</button>
+        </div>
+      </div>
+
+      <div class="toc-scroll" id="tocContainer"></div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content" id="mainContent">
+      <div class="reader-shell" id="readerShell">
+        <div class="loading-box">Memuatkan naskhah dwibahasa al-Wasaṭiyyah...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Transliterasi JAKIM-DBP -->
+  <div class="modal-overlay" id="modalTranslit" role="dialog" aria-modal="true" aria-labelledby="translitTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="translitTitle">🔤 Pedoman Transliterasi Arab–Rumi (JAKIM–DBP)</h2>
+        <button class="modal-close" id="closeTranslitBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Transliterasi istilah Arab dalam aplikasi dan edisi cetakan ini mematuhi piawaian akademik Jabatan Kemajuan Islam Malaysia (JAKIM) dan Dewan Bahasa dan Pustaka (DBP).</p>
+        <div class="translit-grid">
+          <div class="translit-box">
+            <h3>Huruf Konsonan Khusus</h3>
+            <table class="mini-table">
+              <tr><th>Arab</th><th>Rumi</th><th>Contoh</th></tr>
+              <tr><td>ث</td><td>th</td><td><em>al-thawābit, al-taḥdīth</em></td></tr>
+              <tr><td>ح</td><td>ḥ</td><td><em>al-ḥikmah, al-iṣlāḥ</em></td></tr>
+              <tr><td>خ</td><td>kh</td><td><em>al-khayriyyah, al-ikhtilāf</em></td></tr>
+              <tr><td>ذ</td><td>dh</td><td><em>al-dhāt, al-tadhakkur</em></td></tr>
+              <tr><td>ش</td><td>sy</td><td><em>al-syūrā, al-syarī‘ah</em></td></tr>
+              <tr><td>ص</td><td>ṣ</td><td><em>al-ṣirāṭ, al-ikhlāṣ</em></td></tr>
+              <tr><td>ض</td><td>ḍ</td><td><em>al-Qaraḍāwī, al-ḍarūrah</em></td></tr>
+              <tr><td>ط</td><td>ṭ</td><td><em>al-wasaṭiyyah, al-tanaṭṭu‘</em></td></tr>
+              <tr><td>ظ</td><td>ẓ</td><td><em>maẓāhir, al-nāẓir</em></td></tr>
+              <tr><td>ع</td><td>‘</td><td><em>al-i‘tidāl, al-ta‘addudiyyah</em></td></tr>
+              <tr><td>غ</td><td>gh</td><td><em>al-ghuluw, al-mutaghayyirāt</em></td></tr>
+              <tr><td>ق</td><td>q</td><td><em>al-haqīqah, al-maqāṣid</em></td></tr>
+              <tr><td>ء</td><td>’</td><td><em>al-ma’ālāt, al-walā’</em></td></tr>
+            </table>
+          </div>
+          <div class="translit-box">
+            <h3>Vokal Panjang &amp; Kata Sandang</h3>
+            <ul class="bullet-list">
+              <li><strong>ā (ا)</strong>: vokal panjang fathah — <em>kalimāt, al-ta‘āyusy</em></li>
+              <li><strong>ī (ي)</strong>: vokal panjang kasrah — <em>al-taysīr, al-tabsyīr</em></li>
+              <li><strong>ū (و)</strong>: vokal panjang dammah — <em>al-syūrā, al-ghuluw</em></li>
+              <li><strong>Kata sandang <em>al-</em></strong>: dikekalkan sebagai <em>al-</em> bagi huruf qamariyyah dan syamsiyyah dalam istilah ilmiah (contoh: <em>al-wasaṭiyyah, al-tadarruj</em>).</li>
+              <li><strong>Ta’ marbūṭah (ة)</strong>: ditulis <em>-ah</em> pada wakaf (<em>al-ummah</em>) dan <em>-at</em> apabila berangkai dalam idafah (<em>ummatan wasaṭan</em>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Spotlight 30 Mercu Tanda & Fiqh Baharu -->
+  <div class="modal-overlay" id="modalSpotlight" role="dialog" aria-modal="true" aria-labelledby="spotlightTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="spotlightTitle">⚖️ 30 Mercu Tanda al-Wasaṭiyyah &amp; Lapan Fiqh Baharu</h2>
+        <button class="modal-close" id="closeSpotlightBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="spotlightBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Carian Dwibahasa -->
+  <div class="modal-overlay" id="modalSearch" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="searchModalTitle">🔍 Carian Dwibahasa (Bahasa Melayu &amp; Arab)</h2>
+        <button class="modal-close" id="closeSearchBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="global-search-bar">
+          <input type="text" id="globalSearchInput" placeholder="Taip kata kunci BM, istilah transliterasi, atau perkataan Arab (contoh: وسطية, taysir, thawabit, Aristotle)..." autocomplete="off">
+        </div>
+        <div class="search-meta" id="globalSearchMeta">Taip sekurang-kurangnya 2 aksara untuk mencari merentasi 308 perenggan teks, 24 glosari, 20 dalil, dan 47 mutiara hikmah.</div>
+        <div class="search-results-list" id="globalSearchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Salin Teks Usrah / WhatsApp -->
+  <div class="modal-overlay" id="modalUsrahCopy" role="dialog" aria-modal="true" aria-labelledby="usrahTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="usrahTitle">📋 Salin Teks Perkongsian Usrah &amp; WhatsApp</h2>
+        <button class="modal-close" id="closeUsrahBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Ringkasan subtopik semasa sedia untuk disalin dan dikongsi bersama ahli usrah atau pelajar:</p>
+        <textarea id="usrahTextArea" class="usrah-textarea" rows="10" readonly></textarea>
+        <div class="usrah-actions">
+          <button class="btn-primary-emerald" id="btnCopyUsrahConfirm" type="button">📋 Salin Sekarang</button>
+          <span id="usrahCopyStatus" class="copy-status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengesahan Skema Jawapan Kuiz -->
+  <div class="modal-overlay" id="modalQuizLock" role="dialog" aria-modal="true" aria-labelledby="quizLockTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="quizLockTitle">🔒 Buka Skema Jawapan Rasmi?</h2>
+        <button class="modal-close" id="closeQuizLockBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Anda digalakkan menjawab semua soalan dalam bahagian ini terlebih dahulu untuk menguji penguasaan manhaj al-Wasaṭiyyah. Teruskan membuka skema jawapan dan huraian?</p>
+        <div class="usrah-actions">
+          <button class="btn-primary-emerald" id="btnConfirmUnlockSchema" type="button">🔓 Ya, Buka Skema</button>
+          <button class="btn-outline" id="btnCancelUnlockSchema" type="button">Kembali Menjawab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data & App Scripts -->
+  <script src="./data/wasatiyyah_data.js"></script>
+  <script src="./data/wasatiyyah_extras.js"></script>
+  <script src="./data/wasatiyyah_quiz.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

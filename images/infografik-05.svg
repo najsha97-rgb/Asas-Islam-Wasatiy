@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-label="Peta 15 Mercu Tanda Kedua al-Wasaṭiyyah (Fasa 2: 16–30)">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#021912"/>
+      <stop offset="55%" stop-color="#052E22"/>
+      <stop offset="100%" stop-color="#0A1F1A"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#F5C451"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <linearGradient id="crimsonGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="100%" stop-color="#4C0519"/>
+    </linearGradient>
+    <pattern id="islamicGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M20 0 L40 20 L20 40 L0 20 Z" fill="none" stroke="rgba(245,196,81,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="580" rx="20" fill="url(#bgGrad)"/>
+  <rect width="960" height="580" rx="20" fill="url(#islamicGrid)"/>
+  <rect x="14" y="14" width="932" height="552" rx="16" fill="none" stroke="rgba(245,196,81,0.32)" stroke-width="1.5"/>
+  <rect x="40" y="28" width="160" height="26" rx="13" fill="rgba(245,196,81,0.14)" stroke="rgba(245,196,81,0.45)"/>
+  <text x="120" y="45" text-anchor="middle" fill="#FEF08A" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">KALIMĀT FĪ AL-WASAṬIYYAH</text>
+  <text x="480" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, Plus Jakarta Sans, Segoe UI, sans-serif" font-size="25" font-weight="800">Peta 15 Mercu Tanda Kedua al-Wasaṭiyyah (Fasa 2: 16–30)</text>
+  <text x="480" y="112" text-anchor="middle" fill="#F5C451" font-family="Amiri, Traditional Arabic, serif" font-size="20" font-weight="700">مَعَالِمُ الْوَسَطِيَّةِ (١٦ ـ ٣٠): الْمُجْتَمَعُ وَالدَّوْلَةُ وَالْحَضَارَةُ</text>
+  <line x1="220" y1="126" x2="740" y2="126" stroke="url(#goldGrad)" stroke-width="2" opacity="0.65"/>
+  <rect x="40" y="148" width="430" height="400" rx="16" fill="#062D21" stroke="rgba(245,196,81,0.52)" stroke-width="1.5"/>
+  <text x="255" y="182" text-anchor="middle" fill="#F5C451" font-family="Outfit, sans-serif" font-size="13.8" font-weight="800">TAMADUN, KELUARGA &amp; NEGARA (16–21)</text>
+  <line x1="64" y1="198" x2="446" y2="198" stroke="rgba(245,196,81,0.3)"/>
+  <rect x="58" y="214" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="238" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">16. Harmoni al-Naql al-Ṣaḥīḥ &amp;amp; al-‘Aql al-Ṣarīḥ</text>
+  <rect x="58" y="266" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="290" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">17. Nilai Keadilan, Syura &amp;amp; Kebebasan Sivil</text>
+  <rect x="58" y="318" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="342" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">18. Memuliakan Wanita &amp;amp; Memelihara Institusi Keluarga</text>
+  <rect x="58" y="370" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="394" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">19. Hak Rakyat Memilih &amp;amp; Mengawasi Pemerintah Secara Aman</text>
+  <rect x="58" y="422" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="446" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">20. Ekonomi Islam Berdikari &amp;amp; Pengagihan Adil</text>
+  <rect x="58" y="474" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="70" y="498" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">21. Kesatuan Ummah &amp;amp; Kesetiaan (al-Walā’) Sesama Muslim</text>
+  <rect x="490" y="148" width="430" height="400" rx="16" fill="#062D21" stroke="rgba(245,196,81,0.52)" stroke-width="1.5"/>
+  <text x="705" y="182" text-anchor="middle" fill="#F5C451" font-family="Outfit, sans-serif" font-size="13.8" font-weight="800">KEMAJMUKAN, LESTARI &amp; TURĀTH (22–30)</text>
+  <line x1="514" y1="198" x2="896" y2="198" stroke="rgba(245,196,81,0.3)"/>
+  <rect x="508" y="214" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="238" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">22 &amp;amp; 25. Akui Kepelbagaian (Ta‘addudiyyah) &amp;amp; Ta‘āyusy</text>
+  <rect x="508" y="266" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="290" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">23. Haramkan Sikap Mudah Mengkafir (Takfīr) &amp;amp; Memfasik</text>
+  <rect x="508" y="318" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="342" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">24. Membela Hak Minoriti Muslim Tanpa Keterasingan</text>
+  <rect x="508" y="370" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="394" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">26–27. Islah Bermula Diri Sendiri &amp;amp; Pembangunan Alam Lestari</text>
+  <rect x="508" y="422" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="446" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">28–29. Terus Menyantuni Gerakan Dakwah &amp;amp; Penekanan Fiqh Baharu</text>
+  <rect x="508" y="474" width="394" height="40" rx="10" fill="rgba(5,46,34,0.85)" stroke="rgba(52,211,153,0.28)"/>
+  <text x="520" y="498" fill="#ECFDF5" font-family="Plus Jakarta Sans, sans-serif" font-size="11.8">30. Bersikap Adil &amp;amp; Seimbang Terhadap Warisan Keilmuan (Turāth)</text>
+</svg>

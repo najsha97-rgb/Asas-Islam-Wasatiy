@@ -1,0 +1,1239 @@
+/* ==========================================================================
+   KALIMĀT FĪ AL-WASAṬIYYAH AL-ISLĀMIYYAH — BILINGUAL PWA ENGINE (app.js)
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const DATA = window.WASATIYYAH_DATA || { chapters: [], quotes: [] };
+  const EXTRAS = window.WASATIYYAH_EXTRAS || {
+    infographics: [], modules: [], glossary: [], scholars: [], references: [], bibliography: []
+  };
+  const QUIZ_GROUPS = window.WASATIYYAH_QUIZ_GROUPS || [];
+  const QUIZ_LIST = window.WASATIYYAH_QUIZ || [];
+
+  const STORAGE_KEYS = {
+    theme: 'wasatiyyah03_theme',
+    langMode: 'wasatiyyah03_lang_mode',
+    tasykil: 'wasatiyyah03_tasykil',
+    arFont: 'wasatiyyah03_ar_font',
+    fontScale: 'wasatiyyah03_font_scale',
+    lastRead: 'wasatiyyah03_last_read',
+    quiz: 'wasatiyyah03_quiz_v1'
+  };
+
+  const state = {
+    chapIdx: 0,
+    subIdx: 0,
+    mode: 'layer1', // layer1 | layer2 | layer3 | infographics | glossary | archive | quiz
+    langMode: ['bilingual', 'melayu', 'arab'].includes(localStorage.getItem(STORAGE_KEYS.langMode))
+      ? localStorage.getItem(STORAGE_KEYS.langMode)
+      : 'bilingual',
+    showTasykil: localStorage.getItem(STORAGE_KEYS.tasykil) !== 'off',
+    arFont: localStorage.getItem(STORAGE_KEYS.arFont) === 'almarai' ? 'almarai' : 'amiri',
+    fontScale: parseFloat(localStorage.getItem(STORAGE_KEYS.fontScale) || '1') || 1,
+    theme: localStorage.getItem(STORAGE_KEYS.theme) === 'light' ? 'light' : 'dark',
+    sidebarFilter: '',
+    glossaryCat: 'Semua',
+    glossaryFilter: '',
+    archiveTab: 'references', // references | scholars | bibliography
+    ttsRate: 0.95,
+    ttsPlayingAll: false,
+    ttsPlayingCardIdx: -1,
+    ttsSessionId: 0
+  };
+
+  const quizState = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.quiz) || 'null');
+      if (saved && typeof saved === 'object') {
+        return {
+          activeGroup: saved.activeGroup || 'g1',
+          answers: saved.answers || {},
+          checked: saved.checked || {},
+          schemaOpen: saved.schemaOpen || {}
+        };
+      }
+    } catch (_) {}
+    return { activeGroup: 'g1', answers: {}, checked: {}, schemaOpen: {} };
+  })();
+
+  let pendingUnlockGroup = null;
+
+  // DOM References
+  const topHeader = document.getElementById('topHeader');
+  const appSidebar = document.getElementById('appSidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+  const tocContainer = document.getElementById('tocContainer');
+  const readerShell = document.getElementById('readerShell');
+  const searchInput = document.getElementById('searchInput');
+  const btnClearSearch = document.getElementById('btnClearSearch');
+  const lastReadBox = document.getElementById('lastReadBox');
+  const themeToggle = document.getElementById('themeToggle');
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function stripTasykil(txt) {
+    return String(txt || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+  }
+
+  function formatAr(txt) {
+    return state.showTasykil ? String(txt || '') : stripTasykil(txt);
+  }
+
+  function saveQuizState() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.quiz, JSON.stringify(quizState));
+    } catch (_) {}
+  }
+
+  function applyThemeAndFonts() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.style.setProperty('--font-scale', String(state.fontScale));
+    document.documentElement.style.setProperty(
+      '--ar-font',
+      state.arFont === 'almarai'
+        ? "'Almarai', 'Traditional Arabic', sans-serif"
+        : "'Amiri', 'Traditional Arabic', serif"
+    );
+    if (themeToggle) {
+      themeToggle.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      themeToggle.title = state.theme === 'dark' ? 'Tukar ke Mod Terang' : 'Tukar ke Mod Gelap';
+    }
+  }
+
+  function syncHeaderHeightVar() {
+    if (!topHeader) return;
+    const h = Math.ceil(topHeader.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--header-h', `${h}px`);
+  }
+
+  function setupResizeObserver() {
+    syncHeaderHeightVar();
+    if (typeof ResizeObserver !== 'undefined' && topHeader) {
+      const ro = new ResizeObserver(syncHeaderHeightVar);
+      ro.observe(topHeader);
+    }
+    window.addEventListener('resize', syncHeaderHeightVar);
+  }
+
+  function closeSidebar() {
+    appSidebar?.classList.remove('open');
+    sidebarBackdrop?.classList.remove('show');
+  }
+
+  function openSidebar() {
+    appSidebar?.classList.add('open');
+    sidebarBackdrop?.classList.add('show');
+  }
+
+  // ==================== TTS (ARABIC VOICE) ====================
+  function stopTTS() {
+    state.ttsSessionId += 1;
+    state.ttsPlayingAll = false;
+    state.ttsPlayingCardIdx = -1;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    document.querySelectorAll('.btn-speak-ar.playing').forEach((el) => el.classList.remove('playing'));
+    const allBtn = document.getElementById('btnTtsPlayAll');
+    if (allBtn) {
+      allBtn.classList.remove('speaking');
+      allBtn.textContent = '▶ Dengar Arab';
+    }
+  }
+
+  function getArabicVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return voices.find((v) => /^ar/i.test(v.lang)) || null;
+  }
+
+  function speakArabicText(text, cardIdx = -1, onEnd = null) {
+    if (!('speechSynthesis' in window)) return;
+    const clean = String(text || '').trim();
+    if (!clean) {
+      if (onEnd) onEnd();
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(clean);
+    utt.lang = 'ar-SA';
+    utt.rate = state.ttsRate;
+    const voice = getArabicVoice();
+    if (voice) utt.voice = voice;
+    if (cardIdx >= 0) {
+      state.ttsPlayingCardIdx = cardIdx;
+      document.querySelectorAll('.btn-speak-ar').forEach((b) => {
+        b.classList.toggle('playing', Number(b.dataset.idx) === cardIdx);
+      });
+    }
+    utt.onend = () => {
+      if (onEnd) onEnd();
+    };
+    utt.onerror = () => {
+      if (onEnd) onEnd();
+    };
+    window.speechSynthesis.speak(utt);
+  }
+
+  function playAllArabicInSubtopic() {
+    if (state.ttsPlayingAll) {
+      stopTTS();
+      return;
+    }
+    const sub = DATA.chapters[state.chapIdx]?.subtopics[state.subIdx];
+    if (!sub || !sub.arabic_items?.length) return;
+    stopTTS();
+    const sid = state.ttsSessionId;
+    state.ttsPlayingAll = true;
+    const allBtn = document.getElementById('btnTtsPlayAll');
+    if (allBtn) {
+      allBtn.classList.add('speaking');
+      allBtn.textContent = '⏹ Henti Bacaan';
+    }
+    let idx = 0;
+    const step = () => {
+      if (!state.ttsPlayingAll || state.ttsSessionId !== sid) return;
+      if (idx >= sub.arabic_items.length) {
+        stopTTS();
+        return;
+      }
+      const txt = sub.arabic_items[idx].text;
+      const currentIdx = idx;
+      idx += 1;
+      speakArabicText(txt, currentIdx, step);
+    };
+    step();
+  }
+
+  // ==================== SIDEBAR & NAVIGATION ====================
+  function renderLastRead() {
+    if (!lastReadBox) return;
+    try {
+      const lr = JSON.parse(localStorage.getItem(STORAGE_KEYS.lastRead) || 'null');
+      if (lr && DATA.chapters[lr.chapIdx]?.subtopics[lr.subIdx]) {
+        const sub = DATA.chapters[lr.chapIdx].subtopics[lr.subIdx];
+        lastReadBox.style.display = 'block';
+        lastReadBox.innerHTML = `<span>📌 Sambung Bacaan:</span><strong>${esc(sub.title)} (Hlm. ${esc(sub.page_range)})</strong>`;
+        lastReadBox.onclick = () => {
+          jumpToSubtopic(lr.chapIdx, lr.subIdx, 'layer1');
+          closeSidebar();
+        };
+      } else {
+        lastReadBox.style.display = 'none';
+      }
+    } catch (_) {
+      lastReadBox.style.display = 'none';
+    }
+  }
+
+  function renderSidebar() {
+    if (!tocContainer) return;
+    const q = state.sidebarFilter.trim().toLowerCase();
+    let html = '';
+
+    DATA.chapters.forEach((ch, ci) => {
+      const matchedSubs = ch.subtopics
+        .map((sub, si) => ({ sub, si }))
+        .filter(({ sub }) => {
+          if (!q) return true;
+          return (
+            ch.title.toLowerCase().includes(q) ||
+            sub.title.toLowerCase().includes(q) ||
+            sub.title_ar.toLowerCase().includes(q) ||
+            sub.malay_items.some((m) => m.text.toLowerCase().includes(q))
+          );
+        });
+
+      if (!matchedSubs.length) return;
+
+      html += `<div class="toc-chapter">
+        <button class="toc-chapter-btn" type="button" data-chap="${ci}">
+          <span class="toc-chap-num">${esc(ch.number)}</span>
+          <span class="toc-chap-title">${esc(ch.title)}</span>
+        </button>
+        <div class="toc-sub-list">`;
+
+      matchedSubs.forEach(({ sub, si }) => {
+        const active = ci === state.chapIdx && si === state.subIdx && state.mode === 'layer1';
+        html += `<button class="toc-sub-btn ${active ? 'active' : ''}" type="button" data-chap="${ci}" data-sub="${si}">
+          <span>${esc(sub.title)}</span>
+          <span class="toc-pages">${esc(sub.page_range)}</span>
+        </button>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    tocContainer.innerHTML = html || `<div class="search-meta">Tiada bab sepadan dengan "${esc(state.sidebarFilter)}".</div>`;
+
+    tocContainer.querySelectorAll('.toc-chapter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ci = Number(btn.dataset.chap);
+        jumpToSubtopic(ci, 0, 'layer1');
+        closeSidebar();
+      });
+    });
+
+    tocContainer.querySelectorAll('.toc-sub-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ci = Number(btn.dataset.chap);
+        const si = Number(btn.dataset.sub);
+        jumpToSubtopic(ci, si, 'layer1');
+        closeSidebar();
+      });
+    });
+  }
+
+  function updateModeTabs() {
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.mode === state.mode);
+    });
+  }
+
+  function jumpToSubtopic(chapIdx, subIdx, mode = 'layer1') {
+    stopTTS();
+    state.chapIdx = Math.max(0, Math.min(DATA.chapters.length - 1, chapIdx));
+    const maxSub = (DATA.chapters[state.chapIdx]?.subtopics.length || 1) - 1;
+    state.subIdx = Math.max(0, Math.min(maxSub, subIdx));
+    state.mode = mode;
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.lastRead,
+        JSON.stringify({ chapIdx: state.chapIdx, subIdx: state.subIdx })
+      );
+    } catch (_) {}
+
+    updateModeTabs();
+    renderLastRead();
+    renderSidebar();
+    renderMain();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setMode(mode) {
+    stopTTS();
+    state.mode = mode;
+    updateModeTabs();
+    renderSidebar();
+    renderMain();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ==================== VIEW 1: LAYER 1 (FULL BILINGUAL READER) ====================
+  function renderHeroBanner() {
+    return `<section class="hero-cover-card">
+      <img src="./images/cover-book.png" alt="Kulit Kitab Kalimāt fī al-Wasaṭiyyah" class="hero-cover-img">
+      <div>
+        <div class="hero-meta-badge">EDISI DIGITAL DWIBAHASA • CETAKAN KE-3 DĀR AL-SYURŪQ (2011M)</div>
+        <h1 class="hero-title">${esc(DATA.title_ms || 'Kata-Kata Mengenai Wasaṭiyyah Islam dan Ciri-Cirinya')}</h1>
+        <div class="hero-title-ar">${esc(formatAr(DATA.title_ar || ''))}</div>
+        <div style="font-size:0.9rem;color:var(--text-secondary);">Karya: <strong>${esc(DATA.author || 'Prof. Dr. Yūsuf al-Qaraḍāwī')}</strong></div>
+        <div class="hero-stats-row">
+          <span class="stat-pill">📚 8 Bab &amp; 18 Subtopik</span>
+          <span class="stat-pill">📝 308 Perenggan Dwibahasa</span>
+          <span class="stat-pill">✨ Tasykil Penuh ${esc(DATA.harakat_pct || 83.1)}%</span>
+          <span class="stat-pill">⚖️ 30 Mercu Tanda al-Wasaṭiyyah</span>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderReaderToolbar() {
+    const langBtns = [
+      { id: 'bilingual', label: 'M/A Dwibahasa' },
+      { id: 'melayu', label: 'BM Melayu' },
+      { id: 'arab', label: 'BA Arab' }
+    ];
+    return `<div class="reader-toolbar">
+      <div class="toolbar-group">
+        <div class="seg-control" role="group" aria-label="Mod Bahasa">
+          ${langBtns.map((b) => `<button class="seg-btn ${state.langMode === b.id ? 'active' : ''}" data-lang="${b.id}" type="button">${b.label}</button>`).join('')}
+        </div>
+        <button class="tool-pill ${state.showTasykil ? 'active' : ''}" id="btnToggleTasykil" type="button">
+          Tasykil: ${state.showTasykil ? 'HIDUP' : 'PADAM'}
+        </button>
+        <button class="tool-pill" id="btnToggleArFont" type="button">
+          Fon: ${state.arFont === 'amiri' ? 'Amiri' : 'Almarai'}
+        </button>
+      </div>
+      <div class="toolbar-group">
+        <button class="tool-pill tool-pill-tts" id="btnTtsPlayAll" type="button">▶ Dengar Arab</button>
+        <button class="tool-pill" id="btnSubUsrahCopy" type="button">📋 Salin Teks Usrah</button>
+      </div>
+    </div>`;
+  }
+
+  function getPrevNextCoords() {
+    const flat = [];
+    DATA.chapters.forEach((ch, ci) => {
+      ch.subtopics.forEach((_, si) => flat.push({ ci, si, title: ch.subtopics[si].title }));
+    });
+    const curIdx = flat.findIndex((x) => x.ci === state.chapIdx && x.si === state.subIdx);
+    return {
+      prev: curIdx > 0 ? flat[curIdx - 1] : null,
+      next: curIdx >= 0 && curIdx < flat.length - 1 ? flat[curIdx + 1] : null
+    };
+  }
+
+  function renderReaderView() {
+    const chap = DATA.chapters[state.chapIdx];
+    const sub = chap?.subtopics[state.subIdx];
+    if (!chap || !sub) {
+      readerShell.innerHTML = '<div class="info-card">Kandungan tidak ditemui.</div>';
+      return;
+    }
+
+    const showHero = state.chapIdx === 0 && state.subIdx === 0;
+    const gridClass =
+      state.langMode === 'melayu' ? 'only-bm' : state.langMode === 'arab' ? 'only-ar' : '';
+
+    const kindLabel = {
+      heading: 'Tajuk Utama',
+      subheading: 'Subtajuk',
+      quote: 'Nas / Petikan',
+      paragraph: 'Teks Huraian'
+    };
+
+    const arItems = sub.arabic_items || [];
+    const msItems = sub.malay_items || [];
+    const count = Math.max(arItems.length, msItems.length);
+
+    let itemsHtml = '';
+    for (let i = 0; i < count; i += 1) {
+      const arObj = arItems[i] || { kind: 'paragraph', text: '' };
+      const msObj = msItems[i] || { kind: arObj.kind, text: '' };
+      const kind = msObj.kind || arObj.kind || 'paragraph';
+
+      itemsHtml += `<article class="reader-card kind-${esc(kind)}">
+        <div class="card-meta-bar">
+          <span class="card-kind-tag">${esc(kindLabel[kind] || 'Perenggan')} ${arObj.page ? `• Hlm. ${esc(arObj.page)}` : ''}</span>
+          ${arObj.text ? `<button class="btn-speak-ar" type="button" data-idx="${i}" title="Dengar sebutan Arab perenggan ini">🔊 Dengar</button>` : ''}
+        </div>
+        <div class="bilingual-grid ${gridClass}">
+          ${state.langMode !== 'arab' ? `<div class="text-ms">${esc(msObj.text)}</div>` : ''}
+          ${state.langMode !== 'melayu' ? `<div class="text-ar" dir="rtl" lang="ar">${esc(formatAr(arObj.text))}</div>` : ''}
+        </div>
+      </article>`;
+    }
+
+    // Footnotes Box
+    let fnHtml = '';
+    if (sub.footnotes && sub.footnotes.length) {
+      fnHtml = `<section class="footnotes-box">
+        <h3>📎 Nota Kaki &amp; Takhrij (${sub.footnotes.length})</h3>
+        ${sub.footnotes.map((fn) => `<div class="fn-item">
+          ${state.langMode !== 'melayu' && fn.ar ? `<div class="fn-ar" dir="rtl">${esc(formatAr(fn.ar))}</div>` : ''}
+          ${state.langMode !== 'arab' && fn.ms ? `<div class="fn-ms">${esc(fn.ms)}</div>` : ''}
+        </div>`).join('')}
+      </section>`;
+    }
+
+    const { prev, next } = getPrevNextCoords();
+    const navHtml = `<div class="reader-footer-nav">
+      <div>
+        ${prev ? `<button class="btn-outline" id="btnPrevSub" type="button">← ${esc(prev.title)}</button>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-outline" id="btnGoSummaryThis" type="button">📝 Intisari &amp; Kuiz</button>
+        ${next ? `<button class="btn-primary-emerald" id="btnNextSub" type="button">${esc(next.title)} →</button>` : ''}
+      </div>
+    </div>`;
+
+    readerShell.innerHTML =
+      (showHero ? renderHeroBanner() : '') +
+      renderReaderToolbar() +
+      `<section class="subtopic-head-card">
+        <div class="chap-eyebrow">${esc(chap.number)} • ${esc(chap.title)} • Halaman ${esc(sub.page_range)}</div>
+        <h2 class="subtopic-title-ms">${esc(sub.title)}</h2>
+        <div class="subtopic-title-ar" dir="rtl">${esc(formatAr(sub.title_ar))}</div>
+      </section>` +
+      `<div class="reader-body">${itemsHtml}</div>` +
+      fnHtml +
+      navHtml;
+
+    // Bind Toolbar & Card events
+    readerShell.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.langMode = btn.dataset.lang;
+        localStorage.setItem(STORAGE_KEYS.langMode, state.langMode);
+        renderReaderView();
+      });
+    });
+
+    document.getElementById('btnToggleTasykil')?.addEventListener('click', () => {
+      state.showTasykil = !state.showTasykil;
+      localStorage.setItem(STORAGE_KEYS.tasykil, state.showTasykil ? 'on' : 'off');
+      renderReaderView();
+    });
+
+    document.getElementById('btnToggleArFont')?.addEventListener('click', () => {
+      state.arFont = state.arFont === 'amiri' ? 'almarai' : 'amiri';
+      localStorage.setItem(STORAGE_KEYS.arFont, state.arFont);
+      applyThemeAndFonts();
+      renderReaderView();
+    });
+
+    document.getElementById('btnTtsPlayAll')?.addEventListener('click', playAllArabicInSubtopic);
+    document.getElementById('btnSubUsrahCopy')?.addEventListener('click', openUsrahModal);
+
+    readerShell.querySelectorAll('.btn-speak-ar').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.idx);
+        const alreadyPlaying = btn.classList.contains('playing');
+        stopTTS();
+        if (!alreadyPlaying && arItems[i]?.text) {
+          speakArabicText(arItems[i].text, i, () => stopTTS());
+        }
+      });
+    });
+
+    document.getElementById('btnPrevSub')?.addEventListener('click', () => prev && jumpToSubtopic(prev.ci, prev.si, 'layer1'));
+    document.getElementById('btnNextSub')?.addEventListener('click', () => next && jumpToSubtopic(next.ci, next.si, 'layer1'));
+    document.getElementById('btnGoSummaryThis')?.addEventListener('click', () => setMode('quiz'));
+  }
+
+  // ==================== VIEW 2: SUMMARY & 12 MODULES ====================
+  function renderLayer2Summary() {
+    let chapCards = DATA.chapters.map((ch, ci) => {
+      const subsHtml = ch.subtopics.map((sub, si) => {
+        const pts = (sub.summary_points || []).map((p) => `<li>${esc(p)}</li>`).join('');
+        return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="color:var(--gold-soft);">${esc(sub.title)}</strong>
+            <button class="chip-btn" type="button" data-jump-c="${ci}" data-jump-s="${si}">📖 Baca Teks</button>
+          </div>
+          <ul style="margin:6px 0 0 18px;padding:0;font-size:0.88rem;color:var(--text-secondary);">${pts}</ul>
+        </div>`;
+      }).join('');
+      return `<div class="info-card">
+        <span class="badge-tag">${esc(ch.number)}</span>
+        <h3 style="margin:4px 0 0;">${esc(ch.title)}</h3>
+        <div class="text-ar" style="font-size:1.15rem;line-height:1.6;">${esc(formatAr(ch.title_ar))}</div>
+        ${subsHtml}
+      </div>`;
+    }).join('');
+
+    let modCards = (EXTRAS.modules || []).map((m) => `
+      <div class="info-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge-tag">${esc(m.num)} • ${esc(m.level)}</span>
+          <span style="font-size:0.78rem;color:var(--text-muted);">⏱️ ${esc(m.duration)}</span>
+        </div>
+        <h3 style="margin:4px 0;">${esc(m.title)}</h3>
+        <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">${esc(m.summary)}</p>
+        <ul style="margin:4px 0 6px 18px;padding:0;font-size:0.84rem;color:var(--text-muted);">
+          ${(m.objectives || []).map((o) => `<li>${esc(o)}</li>`).join('')}
+        </ul>
+        <button class="btn-outline" type="button" data-jump-c="${m.chapIdx}" data-jump-s="${m.subIdx}">📖 Buka Bahagian Berkaitan</button>
+      </div>
+    `).join('');
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>📝 Ringkasan Eksekutif &amp; 12 Modul Pengajian Usrah</h2>
+        <p style="margin:0;color:var(--text-secondary);">Himpunan inti pati bagi kesemua 8 bab dan 18 subtopik bersama silibus pengajian berstruktur 12 modul.</p>
+      </div>
+      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">🎓 12 Modul Usrah &amp; Tadabbur Manhaj al-Wasaṭiyyah</h3>
+      <div class="card-grid-2" style="margin-bottom:26px;">${modCards}</div>
+      <h3 style="color:var(--gold-soft);margin:8px 0 12px;">📑 Ringkasan Terperinci Mengikut Bab</h3>
+      <div style="display:flex;flex-direction:column;gap:14px;">${chapCards}</div>
+    `;
+
+    readerShell.querySelectorAll('[data-jump-c]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToSubtopic(Number(btn.dataset.jumpC), Number(btn.dataset.jumpS), 'layer1'));
+    });
+  }
+
+  // ==================== VIEW 3: LAYER 3 (47 MUTIARA HIKMAH) ====================
+  function renderLayer3Quotes() {
+    const quotes = DATA.quotes || [];
+    const html = quotes.map((q) => `
+      <div class="info-card" style="border-left:4px solid var(--gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="badge-tag">Hikmah #${esc(q.id)} • ${esc(q.topic)}</span>
+        </div>
+        ${q.arabic ? `<div class="text-ar" dir="rtl" style="font-size:1.25rem;line-height:1.9;">${esc(formatAr(q.arabic))}</div>` : ''}
+        <p style="margin:0;font-size:0.93rem;">${esc(q.text)}</p>
+        <div style="font-size:0.83rem;color:var(--emerald);background:rgba(52,211,153,0.08);padding:8px 10px;border-radius:8px;">
+          <strong>💡 Pengajaran:</strong> ${esc(q.lesson)}
+        </div>
+      </div>
+    `).join('');
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>💎 47 Mutiara Hikmah &amp; Prinsip Teras al-Wasaṭiyyah</h2>
+        <p style="margin:0;color:var(--text-secondary);">Petikan hikmah terpilih dalam bahasa Arab dan Bahasa Melayu daripada kitab Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah.</p>
+      </div>
+      <div class="card-grid-2">${html}</div>
+    `;
+  }
+
+  // ==================== VIEW 4: INFOGRAPHICS (6 SVG DIAGRAMS) ====================
+  function renderInfographicsView() {
+    const infos = EXTRAS.infographics || [];
+    const html = infos.map((inf) => `
+      <div class="info-card">
+        <span class="badge-tag">INFOGRAFIK INTERAKTIF</span>
+        <h3 style="margin:4px 0 2px;">${esc(inf.title)}</h3>
+        <div style="font-size:0.84rem;color:var(--gold);margin-bottom:6px;">${esc(inf.subtitle)}</div>
+        <div class="svg-wrapper">
+          <img src="${esc(inf.file)}" alt="${esc(inf.title)}">
+        </div>
+        <p style="margin:4px 0 0;font-size:0.87rem;color:var(--text-secondary);">${esc(inf.summary)}</p>
+        <div>
+          <button class="btn-outline" type="button" data-jump-c="${inf.chapIdx}" data-jump-s="${inf.subIdx}">📖 Baca Huraian dalam Kitab →</button>
+        </div>
+      </div>
+    `).join('');
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>🗺️ Peta Konsep &amp; Infografik al-Wasaṭiyyah (6 Rajah)</h2>
+        <p style="margin:0;color:var(--text-secondary);">Visualisasi neraca keseimbangan, 5 manifestasi Islam, sejarah pemikiran al-Qaraḍāwī, 30 mercu tanda, dan 8 cabang fiqh baharu.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;">${html}</div>
+    `;
+
+    readerShell.querySelectorAll('[data-jump-c]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToSubtopic(Number(btn.dataset.jumpC), Number(btn.dataset.jumpS), 'layer1'));
+    });
+  }
+
+  // ==================== VIEW 5: GLOSSARY (24 TERMS) ====================
+  function renderGlossaryView() {
+    const list = EXTRAS.glossary || [];
+    const cats = ['Semua', ...Array.from(new Set(list.map((g) => g.cat)))];
+    const q = state.glossaryFilter.trim().toLowerCase();
+
+    const filtered = list.filter((g) => {
+      const matchCat = state.glossaryCat === 'Semua' || g.cat === state.glossaryCat;
+      const matchQ = !q || g.term.toLowerCase().includes(q) || g.arab.toLowerCase().includes(q) || g.def.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>📚 Glosari Istilah Ilmiah al-Wasaṭiyyah (${list.length} Entri)</h2>
+        <p style="margin:0;color:var(--text-secondary);">Kamus dwibahasa istilah teras al-Wasaṭiyyah, usul fiqh, dan peradaban berpandukan transliterasi JAKIM–DBP.</p>
+      </div>
+      <div class="filter-row">
+        <input class="filter-input" id="glossarySearchInput" type="text" placeholder="Cari istilah glosari (cth: thawābit, taysīr, takfīr)..." value="${esc(state.glossaryFilter)}">
+        ${cats.map((c) => `<button class="chip-btn ${state.glossaryCat === c ? 'active' : ''}" data-gcat="${esc(c)}" type="button">${esc(c)}</button>`).join('')}
+      </div>
+      <div class="card-grid-2">
+        ${filtered.map((g) => `
+          <div class="info-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:1.05rem;color:var(--gold-soft);">${esc(g.term)}</strong>
+              <span class="badge-tag">${esc(g.cat)}</span>
+            </div>
+            <div class="text-ar" dir="rtl" style="font-size:1.3rem;line-height:1.5;">${esc(formatAr(g.arab))}</div>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">${esc(g.def)}</p>
+          </div>
+        `).join('') || '<div class="info-card">Tiada istilah sepadan ditemui.</div>'}
+      </div>
+    `;
+
+    document.getElementById('glossarySearchInput')?.addEventListener('input', (ev) => {
+      state.glossaryFilter = ev.target.value;
+      renderGlossaryView();
+      const inp = document.getElementById('glossarySearchInput');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    });
+
+    readerShell.querySelectorAll('[data-gcat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.glossaryCat = btn.dataset.gcat;
+        renderGlossaryView();
+      });
+    });
+  }
+
+  // ==================== VIEW 6: ARCHIVE (DALIL, SCHOLARS, BIBLIOGRAPHY) ====================
+  function renderArchiveView() {
+    const tabs = [
+      { id: 'references', label: `📖 Indeks Dalil Al-Quran & Hadis (${(EXTRAS.references || []).length})` },
+      { id: 'scholars', label: `🎓 Tokoh & Aliran Pemikiran (${(EXTRAS.scholars || []).length})` },
+      { id: 'bibliography', label: `📚 Bibliografi & Sumber Rujukan` }
+    ];
+
+    let bodyHtml = '';
+    if (state.archiveTab === 'references') {
+      bodyHtml = `<div class="card-grid-2">
+        ${(EXTRAS.references || []).map((r) => `
+          <div class="info-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge-tag">${esc(r.type)}</span>
+              <strong style="font-size:0.85rem;color:var(--gold-soft);">${esc(r.source)}</strong>
+            </div>
+            <div class="text-ar" dir="rtl" style="font-size:1.22rem;line-height:1.85;">${esc(formatAr(r.text))}</div>
+            <p style="margin:0;font-size:0.87rem;color:var(--text-secondary);">${esc(r.meaning)}</p>
+            <div>
+              <button class="btn-outline" type="button" data-jump-c="${r.chapIdx}" data-jump-s="${r.subIdx}">📖 Lihat Konteks dalam Kitab →</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+    } else if (state.archiveTab === 'scholars') {
+      bodyHtml = `<div class="card-grid-2">
+        ${(EXTRAS.scholars || []).map((s) => `
+          <div class="info-card">
+            <span class="badge-tag">${esc(s.era)}</span>
+            <h3 style="margin:4px 0 0;color:var(--gold-soft);">${esc(s.name)}</h3>
+            <div class="text-ar" dir="rtl" style="font-size:1.2rem;line-height:1.5;">${esc(formatAr(s.arab))}</div>
+            <div style="font-size:0.82rem;color:var(--emerald);font-weight:700;">${esc(s.role)}</div>
+            <p style="margin:0;font-size:0.87rem;color:var(--text-secondary);">${esc(s.contribution)}</p>
+          </div>
+        `).join('')}
+      </div>`;
+    } else {
+      bodyHtml = `<div style="display:flex;flex-direction:column;gap:14px;">
+        ${(EXTRAS.bibliography || []).map((grp) => `
+          <div class="info-card">
+            <h3 style="margin:0 0 6px;color:var(--gold-soft);">${esc(grp.category)}</h3>
+            <ul style="margin:0 0 0 18px;padding:0;color:var(--text-secondary);font-size:0.9rem;">
+              ${(grp.items || []).map((it) => `<li style="margin-bottom:6px;">${esc(it)}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>`;
+    }
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>🏛️ Arkib Dalil, Tokoh Sarjana &amp; Bibliografi Kitab</h2>
+        <p style="margin:0;color:var(--text-secondary);">Himpunan nas al-Quran, hadis sahih berpandukan 23 nota kaki asal, profil tokoh ilmuwan, serta senarai rujukan kitab muktabar.</p>
+      </div>
+      <div class="subtabs-row">
+        ${tabs.map((t) => `<button class="chip-btn ${state.archiveTab === t.id ? 'active' : ''}" data-atab="${t.id}" type="button">${t.label}</button>`).join('')}
+      </div>
+      ${bodyHtml}
+    `;
+
+    readerShell.querySelectorAll('[data-atab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.archiveTab = btn.dataset.atab;
+        renderArchiveView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-jump-c]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToSubtopic(Number(btn.dataset.jumpC), Number(btn.dataset.jumpS), 'layer1'));
+    });
+  }
+
+  // ==================== VIEW 7: 5-TYPE INTERACTIVE QUIZ (40 QUESTIONS) ====================
+  function isQuestionCorrect(q) {
+    const ans = quizState.answers[q.id];
+    if (ans == null) return false;
+    if (q.type === 'single') return ans === q.answer;
+    if (q.type === 'tf') return ans === q.answer;
+    if (q.type === 'multi') {
+      if (!Array.isArray(ans)) return false;
+      const a = [...ans].sort().join(',');
+      const b = [...q.answer].sort().join(',');
+      return a === b;
+    }
+    if (q.type === 'fill') {
+      const clean = String(ans).trim().toLowerCase();
+      return (q.answers || []).some((x) => x.toLowerCase() === clean);
+    }
+    if (q.type === 'match') {
+      return (q.pairs || []).every((p, idx) => ans[idx] === p.right);
+    }
+    return false;
+  }
+
+  function renderQuizView() {
+    const gid = quizState.activeGroup;
+    const questions = QUIZ_LIST.filter((q) => q.group === gid);
+    const showSchema = Boolean(quizState.schemaOpen[gid]);
+
+    const groupCards = QUIZ_GROUPS.map((g) => `
+      <button class="quiz-group-card ${g.id === gid ? 'active' : ''}" data-qgroup="${esc(g.id)}" type="button">
+        <div style="font-size:0.74rem;color:var(--gold);font-weight:800;">${esc(g.range)}</div>
+        <div style="font-weight:700;font-size:0.9rem;margin:2px 0;">${esc(g.title)}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">${esc(g.desc)}</div>
+      </button>
+    `).join('');
+
+    const totalCorrect = questions.filter((q) => quizState.checked[q.id] && isQuestionCorrect(q)).length;
+    const totalAnswered = questions.filter((q) => quizState.checked[q.id]).length;
+
+    const qHtml = questions.map((q, idx) => {
+      const checked = Boolean(quizState.checked[q.id]) || showSchema;
+      const userAns = quizState.answers[q.id];
+      let body = '';
+
+      if (q.type === 'single') {
+        body = (q.options || []).map((opt, oi) => {
+          let cls = 'quiz-opt-btn';
+          if (userAns === oi) cls += ' selected';
+          if (checked) {
+            if (oi === q.answer) cls += ' correct';
+            else if (userAns === oi) cls += ' wrong';
+          }
+          return `<button class="${cls}" type="button" data-qopt="${esc(q.id)}" data-oi="${oi}">${esc(opt)}</button>`;
+        }).join('');
+      } else if (q.type === 'tf') {
+        body = [true, false].map((val) => {
+          let cls = 'quiz-opt-btn';
+          if (userAns === val) cls += ' selected';
+          if (checked) {
+            if (val === q.answer) cls += ' correct';
+            else if (userAns === val) cls += ' wrong';
+          }
+          return `<button class="${cls}" type="button" data-qtf="${esc(q.id)}" data-val="${val}">${val ? '✅ Benar / Tepat' : '❌ Palsu / Tidak Tepat'}</button>`;
+        }).join('');
+      } else if (q.type === 'multi') {
+        const picked = Array.isArray(userAns) ? userAns : [];
+        body = `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">Pilih semua jawapan yang betul:</div>` +
+          (q.options || []).map((opt, oi) => {
+            let cls = 'quiz-opt-btn';
+            if (picked.includes(oi)) cls += ' selected';
+            if (checked) {
+              if ((q.answer || []).includes(oi)) cls += ' correct';
+              else if (picked.includes(oi)) cls += ' wrong';
+            }
+            return `<button class="${cls}" type="button" data-qmulti="${esc(q.id)}" data-oi="${oi}">${picked.includes(oi) ? '☑' : '☐'} ${esc(opt)}</button>`;
+          }).join('');
+      } else if (q.type === 'fill') {
+        body = `<input class="quiz-fill-input" type="text" data-qfill="${esc(q.id)}" placeholder="Taip istilah jawapan di sini..." value="${esc(userAns || '')}">`;
+        if (checked) {
+          body += `<div style="margin-top:6px;font-size:0.85rem;color:var(--emerald);">Jawapan tepat: <strong>${esc(q.displayAnswer)}</strong></div>`;
+        }
+      } else if (q.type === 'match') {
+        const currentMap = (userAns && typeof userAns === 'object') ? userAns : {};
+        const rights = (q.pairs || []).map((p) => p.right);
+        body = (q.pairs || []).map((p, pi) => `
+          <div class="quiz-match-row">
+            <div style="font-weight:600;font-size:0.88rem;">${esc(p.left)}</div>
+            <select data-qmatch="${esc(q.id)}" data-pi="${pi}">
+              <option value="">-- Pilih padanan --</option>
+              ${rights.map((r) => `<option value="${esc(r)}" ${currentMap[pi] === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+            </select>
+          </div>
+        `).join('');
+      }
+
+      const statusBadge = checked
+        ? (isQuestionCorrect(q)
+            ? `<span class="badge-tag" style="border-color:#10B981;color:#34D399;">✓ Tepat</span>`
+            : showSchema
+              ? `<span class="badge-tag">📖 Skema Terbuka</span>`
+              : `<span class="badge-tag" style="border-color:#F43F5E;color:#FB7185;">✗ Semak Huraian</span>`)
+        : `<span class="badge-tag">${esc(q.type.toUpperCase())}</span>`;
+
+      return `<div class="quiz-question-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="color:var(--gold);">Soalan ${idx + 1}</strong>
+          ${statusBadge}
+        </div>
+        <div style="font-weight:600;margin-bottom:8px;">${esc(q.question)}</div>
+        ${body}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button class="chip-btn" type="button" data-qcheck="${esc(q.id)}">✔️ Semak Jawapan</button>
+          <button class="chip-btn" type="button" data-jump-c="${q.refChap}" data-jump-s="${q.refSub}">📖 Rujuk Teks Kitab</button>
+        </div>
+        ${checked ? `<div class="quiz-explanation"><strong>Huraian:</strong> ${esc(q.explanation)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>🎯 Kuiz Penilaian Interaktif al-Wasaṭiyyah (40 Soalan • 5 Format)</h2>
+        <p style="margin:0;color:var(--text-secondary);">Mengandungi 4 bahagian soalan objektif, benar/palsu, aneka pilihan, padanan, dan isi tempat kosong. Skor bahagian ini: <strong>${totalCorrect}/${questions.length}</strong> (Disemak: ${totalAnswered}).</p>
+      </div>
+      <div class="quiz-group-tabs">${groupCards}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="btn-outline" id="btnToggleQuizSchema" type="button">${showSchema ? '🔒 Tutup Skema Jawapan' : '🔓 Buka Skema Jawapan'}</button>
+        <button class="btn-outline" id="btnResetQuizGroup" type="button">🔄 Set Semula Bahagian Ini</button>
+      </div>
+      ${qHtml}
+    `;
+
+    // Events
+    readerShell.querySelectorAll('[data-qgroup]').forEach((b) => {
+      b.addEventListener('click', () => {
+        quizState.activeGroup = b.dataset.qgroup;
+        saveQuizState();
+        renderQuizView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qopt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        quizState.answers[b.dataset.qopt] = Number(b.dataset.oi);
+        saveQuizState();
+        renderQuizView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qtf]').forEach((b) => {
+      b.addEventListener('click', () => {
+        quizState.answers[b.dataset.qtf] = b.dataset.val === 'true';
+        saveQuizState();
+        renderQuizView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qmulti]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const qid = b.dataset.qmulti;
+        const oi = Number(b.dataset.oi);
+        const cur = Array.isArray(quizState.answers[qid]) ? [...quizState.answers[qid]] : [];
+        const pos = cur.indexOf(oi);
+        if (pos >= 0) cur.splice(pos, 1);
+        else cur.push(oi);
+        quizState.answers[qid] = cur;
+        saveQuizState();
+        renderQuizView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qfill]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        quizState.answers[inp.dataset.qfill] = inp.value;
+        saveQuizState();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qmatch]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const qid = sel.dataset.qmatch;
+        const pi = Number(sel.dataset.pi);
+        const cur = (quizState.answers[qid] && typeof quizState.answers[qid] === 'object') ? { ...quizState.answers[qid] } : {};
+        cur[pi] = sel.value;
+        quizState.answers[qid] = cur;
+        saveQuizState();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-qcheck]').forEach((b) => {
+      b.addEventListener('click', () => {
+        quizState.checked[b.dataset.qcheck] = true;
+        saveQuizState();
+        renderQuizView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-jump-c]').forEach((b) => {
+      b.addEventListener('click', () => jumpToSubtopic(Number(b.dataset.jumpC), Number(b.dataset.jumpS), 'layer1'));
+    });
+
+    document.getElementById('btnToggleQuizSchema')?.addEventListener('click', () => {
+      if (quizState.schemaOpen[gid]) {
+        quizState.schemaOpen[gid] = false;
+        saveQuizState();
+        renderQuizView();
+      } else {
+        pendingUnlockGroup = gid;
+        openModal('modalQuizLock');
+      }
+    });
+
+    document.getElementById('btnResetQuizGroup')?.addEventListener('click', () => {
+      questions.forEach((q) => {
+        delete quizState.answers[q.id];
+        delete quizState.checked[q.id];
+      });
+      quizState.schemaOpen[gid] = false;
+      saveQuizState();
+      renderQuizView();
+    });
+  }
+
+  function renderMain() {
+    if (state.mode === 'layer1') renderReaderView();
+    else if (state.mode === 'layer2') renderLayer2Summary();
+    else if (state.mode === 'layer3') renderLayer3Quotes();
+    else if (state.mode === 'infographics') renderInfographicsView();
+    else if (state.mode === 'glossary') renderGlossaryView();
+    else if (state.mode === 'archive') renderArchiveView();
+    else if (state.mode === 'quiz') renderQuizView();
+  }
+
+  // ==================== MODALS & GLOBAL SEARCH ====================
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.modal-overlay.show').forEach((m) => m.classList.remove('show'));
+    document.body.style.overflow = '';
+  }
+
+  function openSpotlightModal() {
+    const body = document.getElementById('spotlightBody');
+    if (body) {
+      const landmarksSummary = [
+        "1. Kefahaman Islam syumul meliputi akidah, syariat, akhlak & tamadun.",
+        "2. Rujukan utama: Al-Quran dan Al-Sunnah sahihah dalam kerangka maqāṣid.",
+        "3. Penguasaan Bahasa Arab, balaghah & aliran pemikiran manusia.",
+        "4. Nilai rabbāniyyah, tasawuf hakiki & kemuliaan akhlak individu-sosial.",
+        "5. Pembaharuan fiqh al-Quran dan fiqh kenabian secara bersepadu.",
+        "6. Mengamalkan Fiqh al-Awlawiyyāt & menghidupkan ijtihad muktabar.",
+        "7. Mengimbangi perkara tetap (thawābit) & perkara berubah (mutaghayyirāt).",
+        "8. Manhaj al-Taysīr dalam fatwa tanpa melampaui prinsip qat‘ī.",
+        "9. Manhaj al-Tabsyīr (berita gembira) dalam dakwah berhikmah.",
+        "10. Pendekatan beransur-ansur yang bijaksana (al-tadarruj al-ḥakīm).",
+        "11. Kesepaduan keperluan roh, akal, jasad & emosi insan.",
+        "12. Mengutamakan perdamaian sejagat dalam hubungan antarabangsa.",
+        "13. Jihad sebagai pembela kebenaran, bukan pencerobohan.",
+        "14. Mengiktiraf hak warga minoriti agama (muwāṭinūn).",
+        "15. Memuliakan akal sebagai asas penerimaan wahyu.",
+        "16. Tiada pertentangan antara al-naql al-ṣaḥīḥ dan al-‘aql al-ṣarīḥ.",
+        "17. Nilai keadilan, syura, kebebasan sivil & masyarakat madani.",
+        "18. Memuliakan wanita & memelihara institusi keluarga berpasangan.",
+        "19. Hak rakyat memilih, memuhasabah & menukar pemerintah secara aman.",
+        "20. Pembangunan ekonomi Islam berdikari & pengagihan adil.",
+        "21. Kesatuan umat Islam & komitmen kesetiaan (al-walā’) sesama Muslim.",
+        "22. Memperakui kepelbagaian (ta‘addudiyyah) sebagai sunnatullah.",
+        "23. Mengharamkan sikap mudah mengkafir (takfīr) & memfasik (tafsīq).",
+        "24. Membela minoriti Muslim menerusi fiqh khas tanpa keterasingan.",
+        "25. Kewujudan bersama secara aman & dialog beradab (al-ta‘āyusy).",
+        "26. Pengislahan masyarakat bermula dari pembaikan dalaman diri insan.",
+        "27. Memakmurkan bumi, pembangunan lestari & pemeliharaan alam.",
+        "28. Menyantuni kepelbagaian gerakan dakwah dengan timbangan adil.",
+        "29. Mengamalkan 8 Fiqh Baharu (Sunan al-Kawn, Maqāṣid, Ma’ālāt, Muwāzanāt, Ikhtilāf, Ḥaḍārī, Taghyīr, al-Wāqi‘).",
+        "30. Bersikap seimbang dan kritis terhadap warisan ilmu silam (al-turāth)."
+      ];
+      body.innerHTML = `
+        <p class="modal-lead">Teras utama buku <em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em> ialah penggarisan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> sebagai pedoman amali umat:</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">
+          ${landmarksSummary.map((item) => `<div style="padding:8px 11px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:0.84rem;">${esc(item)}</div>`).join('')}
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary-emerald" id="btnSpotReadBab6" type="button">📖 Buka Bab 6 (Mercu Tanda 1–15)</button>
+          <button class="btn-outline" id="btnSpotReadBab7" type="button">📖 Buka Bab 7 (Mercu Tanda 16–30)</button>
+        </div>
+      `;
+      document.getElementById('btnSpotReadBab6')?.addEventListener('click', () => {
+        closeAllModals();
+        jumpToSubtopic(5, 1, 'layer1');
+      });
+      document.getElementById('btnSpotReadBab7')?.addEventListener('click', () => {
+        closeAllModals();
+        jumpToSubtopic(6, 0, 'layer1');
+      });
+    }
+    openModal('modalSpotlight');
+  }
+
+  function openUsrahModal() {
+    const chap = DATA.chapters[state.chapIdx];
+    const sub = chap?.subtopics[state.subIdx];
+    const area = document.getElementById('usrahTextArea');
+    const status = document.getElementById('usrahCopyStatus');
+    if (status) status.textContent = '';
+    if (chap && sub && area) {
+      const points = (sub.summary_points || []).map((p, i) => `${i + 1}. ${p}`).join('\n');
+      area.value =
+        `🌿 *MUTIARA USRAH: KALIMĀT FĪ AL-WASAṬIYYAH*\n` +
+        `📚 ${chap.number}: ${sub.title} (Hlm. ${sub.page_range})\n` +
+        `✍️ Karya: Prof. Dr. Yūsuf al-Qaraḍāwī\n\n` +
+        `📝 *Inti Pati Utama:*\n${points}\n\n` +
+        `⚖️ _Rujukan Dwibahasa Aplikasi PWA al-Wasaṭiyyah_`;
+    }
+    openModal('modalUsrahCopy');
+  }
+
+  function runGlobalSearch(raw) {
+    const q = String(raw || '').trim().toLowerCase();
+    const meta = document.getElementById('globalSearchMeta');
+    const resultsBox = document.getElementById('globalSearchResults');
+    if (!meta || !resultsBox) return;
+
+    if (q.length < 2) {
+      meta.textContent = 'Taip sekurang-kurangnya 2 aksara untuk memulakan carian dwibahasa.';
+      resultsBox.innerHTML = '';
+      return;
+    }
+
+    const hits = [];
+    DATA.chapters.forEach((ch, ci) => {
+      ch.subtopics.forEach((sub, si) => {
+        const msLen = sub.malay_items?.length || 0;
+        for (let i = 0; i < msLen; i += 1) {
+          const ms = sub.malay_items[i]?.text || '';
+          const ar = sub.arabic_items?.[i]?.text || '';
+          if (ms.toLowerCase().includes(q) || ar.includes(raw.trim()) || stripTasykil(ar).includes(stripTasykil(raw.trim()))) {
+            hits.push({
+              tag: `${ch.number} • ${sub.title}`,
+              snippet: ms.slice(0, 175) + (ms.length > 175 ? '...' : ''),
+              ci,
+              si
+            });
+            if (hits.length >= 25) break;
+          }
+        }
+      });
+    });
+
+    meta.textContent = `Ditemui ${hits.length} padanan teratas bagi "${raw.trim()}":`;
+    resultsBox.innerHTML = hits.map((h) => `
+      <div class="search-hit" data-hit-c="${h.ci}" data-hit-s="${h.si}">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:4px;">${esc(h.tag)}</div>
+        <div style="font-size:0.86rem;color:var(--text-secondary);">${esc(h.snippet)}</div>
+      </div>
+    `).join('') || '<div class="search-meta">Tiada hasil sepadan ditemui. Cuba kata kunci lain.</div>';
+
+    resultsBox.querySelectorAll('.search-hit').forEach((el) => {
+      el.addEventListener('click', () => {
+        closeAllModals();
+        jumpToSubtopic(Number(el.dataset.hitC), Number(el.dataset.hitS), 'layer1');
+      });
+    });
+  }
+
+  // ==================== INITIALIZATION & BINDINGS ====================
+  function bindEvents() {
+    mobileMenuToggle?.addEventListener('click', () => {
+      if (appSidebar?.classList.contains('open')) closeSidebar();
+      else openSidebar();
+    });
+    sidebarBackdrop?.addEventListener('click', closeSidebar);
+
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => jumpToSubtopic(0, 0, 'layer1'));
+    document.getElementById('btnQuickCover')?.addEventListener('click', () => {
+      jumpToSubtopic(0, 0, 'layer1');
+      closeSidebar();
+    });
+    document.getElementById('btnQuickUsrah')?.addEventListener('click', () => {
+      closeSidebar();
+      openUsrahModal();
+    });
+
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => setMode(tab.dataset.mode));
+    });
+
+    themeToggle?.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+      applyThemeAndFonts();
+    });
+
+    document.getElementById('btnFontInc')?.addEventListener('click', () => {
+      state.fontScale = Math.min(1.35, Number((state.fontScale + 0.08).toFixed(2)));
+      localStorage.setItem(STORAGE_KEYS.fontScale, String(state.fontScale));
+      applyThemeAndFonts();
+    });
+
+    document.getElementById('btnFontDec')?.addEventListener('click', () => {
+      state.fontScale = Math.max(0.82, Number((state.fontScale - 0.08).toFixed(2)));
+      localStorage.setItem(STORAGE_KEYS.fontScale, String(state.fontScale));
+      applyThemeAndFonts();
+    });
+
+    searchInput?.addEventListener('input', () => {
+      state.sidebarFilter = searchInput.value;
+      if (btnClearSearch) btnClearSearch.style.display = state.sidebarFilter ? 'inline-block' : 'none';
+      renderSidebar();
+    });
+
+    btnClearSearch?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      state.sidebarFilter = '';
+      btnClearSearch.style.display = 'none';
+      renderSidebar();
+    });
+
+    // Modals
+    document.getElementById('openTranslitBtn')?.addEventListener('click', () => openModal('modalTranslit'));
+    document.getElementById('closeTranslitBtn')?.addEventListener('click', () => closeModal('modalTranslit'));
+    document.getElementById('btnHeaderSpotlight')?.addEventListener('click', openSpotlightModal);
+    document.getElementById('closeSpotlightBtn')?.addEventListener('click', () => closeModal('modalSpotlight'));
+    document.getElementById('btnHeaderSearch')?.addEventListener('click', () => {
+      openModal('modalSearch');
+      setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 60);
+    });
+    document.getElementById('closeSearchBtn')?.addEventListener('click', () => closeModal('modalSearch'));
+    document.getElementById('globalSearchInput')?.addEventListener('input', (e) => runGlobalSearch(e.target.value));
+    document.getElementById('closeUsrahBtn')?.addEventListener('click', () => closeModal('modalUsrahCopy'));
+    document.getElementById('btnCopyUsrahConfirm')?.addEventListener('click', async () => {
+      const area = document.getElementById('usrahTextArea');
+      const status = document.getElementById('usrahCopyStatus');
+      if (!area) return;
+      try {
+        await navigator.clipboard.writeText(area.value);
+        if (status) status.textContent = '✅ Teks berjaya disalin!';
+      } catch (_) {
+        area.select();
+        document.execCommand('copy');
+        if (status) status.textContent = '✅ Teks berjaya disalin!';
+      }
+    });
+
+    document.getElementById('closeQuizLockBtn')?.addEventListener('click', () => closeModal('modalQuizLock'));
+    document.getElementById('btnCancelUnlockSchema')?.addEventListener('click', () => closeModal('modalQuizLock'));
+    document.getElementById('btnConfirmUnlockSchema')?.addEventListener('click', () => {
+      if (pendingUnlockGroup) {
+        quizState.schemaOpen[pendingUnlockGroup] = true;
+        saveQuizState();
+      }
+      closeModal('modalQuizLock');
+      renderQuizView();
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach((ov) => {
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) closeAllModals();
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openModal('modalSearch');
+        setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 60);
+      } else if (e.key === 'Escape') {
+        closeAllModals();
+        closeSidebar();
+      }
+    });
+  }
+
+  function registerSW() {
+    if ('serviceWorker' in navigator && /^https?:/i.test(window.location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function init() {
+    applyThemeAndFonts();
+    setupResizeObserver();
+    bindEvents();
+    renderLastRead();
+    renderSidebar();
+    updateModeTabs();
+    renderMain();
+    registerSW();
+  }
+
+  init();
+})();
