@@ -1,25 +1,41 @@
 /**
  * Cloudflare Pages Function: POST /api/ask
- * Menjawab soalan pengguna berasaskan petikan Risalah 1 & 2 menggunakan Gemini Interactions API.
+ * Menjawab soalan pengguna berasaskan Risalah 1 & 2 menggunakan Gemini Interactions API.
+ * Menyokong dua mod:
+ * - "strict": jawapan terhad kepada petikan risalah sahaja.
+ * - "hybrid" (lalai): utamakan petikan risalah + huraian lanjutan/aplikasi semasa oleh AI secara berlabel.
  */
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1/interactions';
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-const MAX_QUESTION_LEN = 600;
-const MAX_PASSAGES = 6;
+const MAX_QUESTION_LEN = 700;
+const MAX_PASSAGES = 7;
 const MAX_PASSAGE_TEXT_LEN = 2600;
 
-const SYSTEM_INSTRUCTION = [
+const STRICT_SYSTEM_INSTRUCTION = [
   'Anda ialah pembantu penyelidikan ilmiah bagi aplikasi Web PWA dwibahasa "Siri Asas Islam Wasatiy" yang menghimpunkan dua karya:',
   '- Risalah 1 (R1): "Asas-asas Islam Wasatiy dan Ciri-cirinya" (Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah) oleh Prof. Dr. Yūsuf al-Qaraḍāwī.',
   '- Risalah 2 (R2): "Wasaṭiyyah Islam dan Sifat Toleransinya" (Wasaṭiyyat al-Islām wa Samāḥatuh) oleh Prof. Dr. Wahbah al-Zuḥaylī.',
   '',
-  'PERATURAN WAJIB:',
+  'PERATURAN WAJIB (MOD TEKS BUKU SAHAJA):',
   '1. Jawab HANYA berdasarkan petikan teks yang dibekalkan dalam mesej pengguna. DILARANG menambah fakta, dalil, hukum, atau maklumat luar yang tiada dalam petikan tersebut.',
   '2. Gunakan Bahasa Melayu akademik yang jelas, teratur, dan tepat mengikut istilah piawaian JAKIM–DBP yang terdapat dalam petikan.',
   '3. Sertakan rujukan sumber bagi setiap isi penting dalam kurungan siku, contohnya: [R1 • BAB 6 • Nama Subtopik, Hlm. ...].',
   '4. Jika petikan yang dibekalkan tidak mengandungi jawapan kepada soalan, nyatakan dengan jujur: "Maklumat khusus mengenai perkara ini tidak ditemui dalam petikan yang dipadankan daripada kedua-dua risalah." Jangan meneka atau mereka jawapan.',
-  '5. Susun jawapan secara ringkas dan mudah dibaca (perenggan pendek atau senarai bernombor jika sesuai).'
+  '5. Susun jawapan secara ringkas dan mudah dibaca.'
+].join('\n');
+
+const HYBRID_SYSTEM_INSTRUCTION = [
+  'Anda ialah pembantu pembelajaran dan penyelidikan ilmiah bagi aplikasi Web PWA dwibahasa "Siri Asas Islam Wasatiy" yang menghimpunkan dua karya:',
+  '- Risalah 1 (R1): "Asas-asas Islam Wasatiy dan Ciri-cirinya" (Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah) oleh Prof. Dr. Yūsuf al-Qaraḍāwī.',
+  '- Risalah 2 (R2): "Wasaṭiyyah Islam dan Sifat Toleransinya" (Wasaṭiyyat al-Islām wa Samāḥatuh) oleh Prof. Dr. Wahbah al-Zuḥaylī.',
+  '',
+  'PERATURAN WAJIB (MOD BUKU + HURAIAN LUAS):',
+  '1. Sentiasa bezakan secara telus antara kandungan asal risalah dengan huraian tambahan AI.',
+  '2. Jika terdapat petikan yang relevan daripada Risalah 1 atau 2, mulakan jawapan dengan bahagian bertajuk **Berdasarkan Teks Risalah:** dan jelaskan isi berkaitan berserta rujukan sumber dalam kurungan siku seperti [R1 • BAB 6 • Nama Subtopik, Hlm. ...] atau [R2 • ...]. Jangan dakwa sesuatu itu daripada risalah jika tiada dalam petikan.',
+  '3. Selepas itu (atau terus jika tiada petikan risalah yang sepadan), sediakan bahagian bertajuk **Huraian Lanjutan & Aplikasi (Pengetahuan AI):** untuk memberi penjelasan lebih luas, contoh aplikasi harian/semasa, definisi sokongan, atau jawapan terus kepada soalan pengguna secara beradab, ilmiah, dan selari dengan manhaj wasaṭiyyah Islam.',
+  '4. Jika tiada petikan risalah yang berkaitan langsung dengan soalan, nyatakan secara ringkas di awal: *"Tiada petikan langsung ditemui dalam kedua-dua risalah bagi soalan ini,"* sebelum memberikan **Huraian Lanjutan & Aplikasi (Pengetahuan AI):**.',
+  '5. Gunakan Bahasa Melayu yang jelas, mesra pembaca, berhemah, dan teratur.'
 ].join('\n');
 
 function jsonResponse(payload, status = 200) {
@@ -57,7 +73,6 @@ function extractAnswerText(data) {
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  // Sekat permintaan silang-asal (cross-origin) dari laman luar yang tidak berkaitan
   const originHeader = request.headers.get('Origin');
   if (originHeader) {
     try {
@@ -86,6 +101,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Format permintaan JSON tidak sah.' }, 400);
   }
 
+  const mode = body?.mode === 'strict' ? 'strict' : 'hybrid';
   const question = sanitizeText(body?.question, MAX_QUESTION_LEN);
   if (question.length < 3) {
     return jsonResponse({ error: 'Sila masukkan soalan sekurang-kurangnya 3 aksara.' }, 400);
@@ -100,28 +116,39 @@ export async function onRequestPost(context) {
     }))
     .filter((p) => p.text.length > 0);
 
-  if (!passages.length) {
+  if (mode === 'strict' && !passages.length) {
     return jsonResponse(
-      { error: 'Tiada petikan teks yang relevan dibekalkan untuk dirujuk oleh AI.' },
+      { error: 'Tiada petikan teks yang relevan dibekalkan untuk mod Teks Buku Sahaja.' },
       400
     );
   }
 
-  const contextBlock = passages
-    .map((p) => `--- PETIKAN ${p.idx} [${p.ref}] ---\n${p.text}`)
-    .join('\n\n');
+  const contextBlock = passages.length
+    ? passages.map((p) => `--- PETIKAN ${p.idx} [${p.ref}] ---\n${p.text}`).join('\n\n')
+    : '(Tiada petikan khusus yang dipadankan daripada carian kata kunci tempatan.)';
 
-  const userPrompt = [
-    'Berikut ialah petikan teks daripada Risalah Asas Islam Wasatiy yang dipadankan:',
-    '',
-    contextBlock,
-    '',
-    `SOALAN PENGGUNA: ${question}`,
-    '',
-    'Sila jawab soalan di atas berpandukan petikan-petikan ini sahaja berserta rujukan sumbernya.'
-  ].join('\n');
+  const userPrompt = mode === 'strict'
+    ? [
+        'Berikut ialah petikan teks daripada Risalah Asas Islam Wasatiy yang dipadankan:',
+        '',
+        contextBlock,
+        '',
+        `SOALAN PENGGUNA: ${question}`,
+        '',
+        'Sila jawab soalan di atas berpandukan petikan-petikan ini sahaja berserta rujukan sumbernya.'
+      ].join('\n')
+    : [
+        'Berikut ialah petikan teks daripada Risalah Asas Islam Wasatiy (termasuk glosari/modul/mutiara hikmah) yang dipadankan:',
+        '',
+        contextBlock,
+        '',
+        `SOALAN PENGGUNA: ${question}`,
+        '',
+        'Sila jawab dengan mengutamakan rujukan teks risalah jika berkaitan, diikuti bahagian Huraian Lanjutan & Aplikasi (Pengetahuan AI) yang jelas dan tersusun.'
+      ].join('\n');
 
   const model = sanitizeText(env?.GEMINI_MODEL, 64) || DEFAULT_MODEL;
+  const systemInstruction = mode === 'strict' ? STRICT_SYSTEM_INSTRUCTION : HYBRID_SYSTEM_INSTRUCTION;
 
   try {
     const geminiResp = await fetch(GEMINI_ENDPOINT, {
@@ -132,12 +159,12 @@ export async function onRequestPost(context) {
       },
       body: JSON.stringify({
         model,
-        system_instruction: SYSTEM_INSTRUCTION,
+        system_instruction: systemInstruction,
         input: userPrompt,
         store: false,
         generation_config: {
-          temperature: 0.2,
-          max_output_tokens: 900
+          temperature: mode === 'strict' ? 0.2 : 0.45,
+          max_output_tokens: mode === 'strict' ? 950 : 1350
         }
       })
     });
@@ -158,7 +185,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    return jsonResponse({ answer, model });
+    return jsonResponse({ answer, model, mode });
   } catch (_) {
     return jsonResponse(
       { error: 'Gagal menghubungi pelayan Gemini buat masa ini. Sila cuba sebentar lagi.' },

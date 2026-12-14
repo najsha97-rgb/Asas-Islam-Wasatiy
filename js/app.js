@@ -125,9 +125,11 @@
 
   const askState = {
     scope: 'all', // all | book03 | book05
+    answerMode: 'hybrid', // hybrid | strict
     question: '',
     loading: false,
     answer: '',
+    usedMode: '',
     error: '',
     model: '',
     sources: []
@@ -1181,6 +1183,21 @@
     return Array.from(new Set(norm.split(/\s+/).filter((t) => t.length >= 2)));
   }
 
+  function scoreTokensAgainstText(tokens, normPhrase, textNorm, weight, phraseWeight = 0) {
+    let s = 0;
+    let hits = 0;
+    if (phraseWeight && normPhrase.length >= 4 && textNorm.includes(normPhrase)) {
+      s += phraseWeight;
+    }
+    for (const tok of tokens) {
+      if (textNorm.includes(tok)) {
+        s += weight;
+        hits += 1;
+      }
+    }
+    return { score: s, hits };
+  }
+
   function retrieveRelevantPassages(query, scope = 'all') {
     const bookIds = scope === 'book03' ? ['book03'] : scope === 'book05' ? ['book05'] : ['book03', 'book05'];
     const tokens = extractSearchTokens(query);
@@ -1188,10 +1205,63 @@
     if (!tokens.length && normPhrase.length < 2) return [];
 
     const candidates = [];
+    const glossaryMatches = [];
 
     for (const bid of bookIds) {
       const book = BOOKS[bid];
       const rTag = bid === 'book03' ? 'R1' : 'R2';
+      const extras = book?.extras || {};
+
+      // Indeks bonus: Modul & Infografik (paut ke subtopik berkaitan) & Mutiara Hikmah
+      const subBoostMap = new Map();
+      const addSubBoost = (key, extraScore, extraText) => {
+        if (!key) return;
+        const prev = subBoostMap.get(key) || { score: 0, texts: [] };
+        prev.score += extraScore;
+        if (extraText) prev.texts.push(extraText);
+        subBoostMap.set(key, prev);
+      };
+
+      (extras.modules || []).forEach((m) => {
+        const mText = `${m.num || ''} ${m.title || ''} ${m.summary || ''} ${(m.objectives || []).join(' ')}`;
+        const mRes = scoreTokensAgainstText(tokens, normPhrase, normalizeSearchText(mText), 4, 8);
+        if (mRes.score > 0 && Number.isInteger(m.chapIdx) && Number.isInteger(m.subIdx)) {
+          addSubBoost(`idx:${m.chapIdx}:${m.subIdx}`, mRes.score, `${m.num}: ${m.title} — ${m.summary || ''}`);
+        }
+      });
+
+      (extras.infographics || []).forEach((inf) => {
+        const panelTxt = (inf.panels || []).map((p) => `${p.tag || ''} ${(p.points || []).join(' ')}`).join(' ');
+        const iText = `${inf.title || ''} ${inf.subtitle || ''} ${inf.summary || ''} ${panelTxt}`;
+        const iRes = scoreTokensAgainstText(tokens, normPhrase, normalizeSearchText(iText), 3, 6);
+        if (iRes.score > 0 && Number.isInteger(inf.chapIdx) && Number.isInteger(inf.subIdx)) {
+          addSubBoost(`idx:${inf.chapIdx}:${inf.subIdx}`, iRes.score, `Infografik (${inf.title}): ${inf.summary || ''}`);
+        }
+      });
+
+      (book?.data?.quotes || []).forEach((qt) => {
+        const qText = `${qt.topic || ''} ${qt.text || ''} ${qt.lesson || ''} ${qt.arabic || ''}`;
+        const qRes = scoreTokensAgainstText(tokens, normPhrase, normalizeSearchText(qText), 4, 8);
+        if (qRes.score > 0 && qt.chap_id && qt.sub_id) {
+          addSubBoost(`id:${qt.chap_id}:${qt.sub_id}`, qRes.score, `Mutiara Hikmah (${qt.topic}): ${qt.text} — Pengajaran: ${qt.lesson || ''}`);
+        }
+      });
+
+      (extras.glossary || []).forEach((g) => {
+        const gText = `${g.term || ''} ${g.arab || ''} ${g.cat || ''} ${g.def || ''}`;
+        const gRes = scoreTokensAgainstText(tokens, normPhrase, normalizeSearchText(gText), 5, 12);
+        if (gRes.score > 0) {
+          glossaryMatches.push({
+            bookId: bid,
+            rTag,
+            score: gRes.score + gRes.hits * 2,
+            term: g.term,
+            arab: g.arab || '',
+            def: g.def || ''
+          });
+        }
+      });
+
       (book?.data?.chapters || []).forEach((ch, ci) => {
         const chTitleNorm = normalizeSearchText(`${ch.number || ''} ${ch.title || ''} ${ch.title_ar || ''}`);
         (ch.subtopics || []).forEach((sub, si) => {
@@ -1228,10 +1298,14 @@
             if (hitThisTok) matchedTokens += 1;
           }
 
+          const boostByIdx = subBoostMap.get(`idx:${ci}:${si}`);
+          const boostById = subBoostMap.get(`id:${ch.id}:${sub.id}`);
+          const bonusScore = (boostByIdx?.score || 0) + (boostById?.score || 0);
+          score += bonusScore;
+
           if (score <= 0) return;
           score += matchedTokens * 3;
 
-          // Susun petikan ringkas yang paling relevan daripada subtopik ini
           const scoredParas = msTexts.map((txt, idx) => {
             const pNorm = normalizeSearchText(`${txt} ${arTexts[idx] || ''}`);
             let pScore = 0;
@@ -1251,16 +1325,22 @@
           const summaryBlock = (sub.summary_points || []).length
             ? `Inti Pati: ${(sub.summary_points || []).join(' ')}`
             : '';
+          const bonusTexts = [
+            ...(boostByIdx?.texts || []),
+            ...(boostById?.texts || [])
+          ];
           const excerptPieces = [
             summaryBlock,
-            ...(topParas.length ? topParas : msTexts.slice(0, 4))
+            ...(topParas.length ? topParas : msTexts.slice(0, 4)),
+            ...bonusTexts
           ].filter(Boolean);
 
-          const fullExcerpt = excerptPieces.join('\n').slice(0, 2200);
-          const snippetSource = topParas[0] || msTexts[0] || sub.summary_points?.[0] || '';
+          const fullExcerpt = excerptPieces.join('\n').slice(0, 2300);
+          const snippetSource = topParas[0] || bonusTexts[0] || msTexts[0] || sub.summary_points?.[0] || '';
 
           candidates.push({
             bookId: bid,
+            targetMode: 'layer1',
             ci,
             si,
             score,
@@ -1274,7 +1354,26 @@
     }
 
     candidates.sort((a, b) => b.score - a.score);
-    return candidates.slice(0, 4);
+    const results = candidates.slice(0, 4);
+
+    if (glossaryMatches.length) {
+      glossaryMatches.sort((a, b) => b.score - a.score);
+      const topGloss = glossaryMatches.slice(0, 4);
+      const firstGloss = topGloss[0];
+      results.push({
+        bookId: firstGloss.bookId,
+        targetMode: 'glossary',
+        ci: 0,
+        si: 0,
+        score: firstGloss.score,
+        ref: `${firstGloss.rTag} • Glosari Istilah`,
+        tag: `[${topGloss.map((g) => g.rTag).filter((v, i, a) => a.indexOf(v) === i).join('+')}] Glosari Istilah (${topGloss.map((g) => g.term).join(', ')})`,
+        snippet: `${firstGloss.term} (${firstGloss.arab}): ${firstGloss.def}`.slice(0, 175),
+        text: topGloss.map((g) => `[${g.rTag}] ${g.term} (${g.arab}): ${g.def}`).join('\n')
+      });
+    }
+
+    return results;
   }
 
   function formatAskAnswerHtml(rawText) {
@@ -1305,11 +1404,12 @@
     const passages = retrieveRelevantPassages(q, askState.scope);
     askState.sources = passages;
     askState.answer = '';
+    askState.usedMode = '';
     askState.error = '';
     askState.model = '';
 
-    if (!passages.length) {
-      askState.error = 'Tiada petikan kata kunci yang sepadan ditemui dalam data kedua-dua risalah. Cuba gunakan kata kunci lain (contoh: wasatiyyah, ghuluw, toleransi, taysir, muwatinun, fiqh baharu).';
+    if (askState.answerMode === 'strict' && !passages.length) {
+      askState.error = 'Tiada petikan kata kunci yang sepadan ditemui dalam data kedua-dua risalah bagi mod Teks Buku Sahaja. Cuba tukar ke mod "Buku + Huraian Luas (AI)" atau gunakan kata kunci lain.';
       renderAskView();
       return;
     }
@@ -1322,6 +1422,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode: askState.answerMode,
           question: q,
           passages: passages.map((p) => ({ ref: p.ref, text: p.text }))
         })
@@ -1339,6 +1440,7 @@
 
       askState.answer = data?.answer || '';
       askState.model = data?.model || '';
+      askState.usedMode = data?.mode || askState.answerMode;
       if (!askState.answer) {
         askState.error = 'Tiada jawapan diterima daripada AI. Sila cuba lagi.';
       }
@@ -1353,9 +1455,9 @@
   function renderAskView() {
     const samplePrompts = [
       'Apakah maksud wasatiyyah dan dua jalan yang membinasakan umat?',
-      'Apakah ciri toleransi Islam menurut Prof. Dr. Wahbah al-Zuhayli?',
+      'Bagaimana mengaplikasikan konsep wasatiyyah dalam media sosial masa kini?',
       'Nyatakan lapan fiqh baharu yang digariskan oleh al-Qaradawi.',
-      'Bagaimana Islam melayan hak warga minoriti bukan Islam?'
+      'Bagaimana Islam menyantuni hak warga minoriti bukan Islam?'
     ];
 
     const scopeOptions = [
@@ -1363,6 +1465,15 @@
       { id: 'book03', label: 'Risalah 1 · al-Qaraḍāwī' },
       { id: 'book05', label: 'Risalah 2 · al-Zuḥaylī' }
     ];
+
+    const modeOptions = [
+      { id: 'hybrid', label: 'Buku + Huraian Luas (AI)' },
+      { id: 'strict', label: 'Teks Buku Sahaja (Ketat)' }
+    ];
+
+    const modeDesc = askState.answerMode === 'hybrid'
+      ? 'Mengutamakan petikan Risalah 1 & 2 (termasuk Glosari, Modul, Infografik & Mutiara Hikmah), diikuti huraian lanjutan & aplikasi semasa oleh AI secara berlabel.'
+      : 'Menjawab 100% hanya berdasarkan petikan yang ditemui dalam data Risalah 1 & 2 (termasuk Glosari, Modul & Mutiara Hikmah) tanpa tambahan luar.';
 
     const offlineNotice = !navigator.onLine
       ? `<div class="ask-status-banner info">Anda sedang berada di luar talian (offline). Sambungkan internet untuk menggunakan Tanya Buku (AI).</div>`
@@ -1376,10 +1487,14 @@
       ? `<div class="ask-status-banner info">Sedang menapis petikan risalah &amp; menyusun jawapan daripada Gemini...</div>`
       : '';
 
+    const answerTitle = (askState.usedMode || askState.answerMode) === 'strict'
+      ? 'Jawapan Ketat Berasaskan Teks Risalah'
+      : 'Jawapan Berpaksikan Risalah + Huraian AI';
+
     const answerHtml = askState.answer
       ? `<section class="ask-answer-card" aria-live="polite">
           <div class="ask-answer-header">
-            <span class="ask-answer-title">Jawapan Berasaskan Teks Risalah</span>
+            <span class="ask-answer-title">${answerTitle}</span>
             ${askState.model ? `<span class="ask-model-badge">Model: ${esc(askState.model)}</span>` : ''}
           </div>
           <div class="ask-answer-body">${formatAskAnswerHtml(askState.answer)}</div>
@@ -1388,22 +1503,24 @@
 
     const sourcesHtml = askState.sources.length
       ? `<section aria-label="Petikan Rujukan yang Dipadankan">
-          <h3 class="ask-sources-heading">Petikan Risalah yang Dirujuk (${askState.sources.length} padanan teratas — klik untuk buka bab asal):</h3>
+          <h3 class="ask-sources-heading">Petikan Risalah yang Dirujuk (${askState.sources.length} padanan teratas — klik untuk buka sumber):</h3>
           <div class="ask-sources-grid">
             ${askState.sources.map((s) => `
-              <div class="search-hit ask-source-hit" role="button" tabindex="0" data-hit-book="${esc(s.bookId)}" data-hit-c="${s.ci}" data-hit-s="${s.si}">
+              <div class="search-hit ask-source-hit" role="button" tabindex="0" data-hit-book="${esc(s.bookId)}" data-hit-mode="${esc(s.targetMode || 'layer1')}" data-hit-c="${s.ci}" data-hit-s="${s.si}">
                 <div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:4px;">${esc(s.tag)}</div>
                 <div style="font-size:0.84rem;color:var(--text-secondary);">${esc(s.snippet)}</div>
               </div>
             `).join('')}
           </div>
         </section>`
-      : '';
+      : (askState.answer && !askState.error
+          ? `<div class="ask-status-banner info">Tiada petikan kata kunci langsung ditemui dalam kedua-dua risalah bagi soalan ini; jawapan di atas dijana berdasarkan pengetahuan umum yang selari dengan manhaj wasaṭiyyah.</div>`
+          : '');
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>Tanya Buku (AI) — Rujukan Terkawal Risalah 1 &amp; 2</h2>
-        <p>Sistem menapis petikan paling relevan daripada data tempatan kedua-dua risalah terlebih dahulu, kemudian Gemini AI menyusun jawapan <strong>hanya berpandukan petikan tersebut</strong> berserta rujukan bab dan halaman.</p>
+        <h2>Tanya Buku (AI) — Rujukan Risalah 1 &amp; 2</h2>
+        <p>${modeDesc}</p>
       </div>
 
       ${offlineNotice}
@@ -1413,6 +1530,13 @@
           <span class="ask-scope-label">Skop carian:</span>
           ${scopeOptions.map((opt) => `
             <button class="ask-scope-pill ${askState.scope === opt.id ? 'active' : ''}" data-ask-scope="${opt.id}" type="button" ${askState.loading ? 'disabled' : ''}>${esc(opt.label)}</button>
+          `).join('')}
+        </div>
+
+        <div class="ask-scope-row" role="group" aria-label="Mod Jawapan AI">
+          <span class="ask-scope-label">Mod jawapan:</span>
+          ${modeOptions.map((opt) => `
+            <button class="ask-scope-pill ${askState.answerMode === opt.id ? 'active' : ''}" data-ask-mode="${opt.id}" type="button" ${askState.loading ? 'disabled' : ''}>${esc(opt.label)}</button>
           `).join('')}
         </div>
 
@@ -1427,8 +1551,8 @@
             id="askQuestionInput"
             class="ask-textarea"
             rows="3"
-            maxlength="600"
-            placeholder="Taip soalan anda tentang kandungan Risalah 1 atau Risalah 2 (BM atau Arab)..."
+            maxlength="700"
+            placeholder="Taip soalan anda tentang kandungan Risalah 1, Risalah 2, atau aplikasi wasaṭiyyah masa kini..."
             ${askState.loading ? 'disabled' : ''}
           >${esc(askState.question)}</textarea>
           <div class="ask-form-actions">
@@ -1468,6 +1592,7 @@
     document.getElementById('btnAskClear')?.addEventListener('click', () => {
       askState.question = '';
       askState.answer = '';
+      askState.usedMode = '';
       askState.error = '';
       askState.model = '';
       askState.sources = [];
@@ -1478,6 +1603,13 @@
     readerShell.querySelectorAll('[data-ask-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
         askState.scope = btn.dataset.askScope;
+        renderAskView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-ask-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        askState.answerMode = btn.dataset.askMode;
         renderAskView();
       });
     });
@@ -1493,9 +1625,11 @@
     readerShell.querySelectorAll('.ask-source-hit').forEach((el) => {
       const openSource = () => {
         const bid = el.dataset.hitBook;
+        const targetMode = el.dataset.hitMode || 'layer1';
         const ci = Number(el.dataset.hitC);
         const si = Number(el.dataset.hitS);
-        if (bid && bid !== state.bookId) switchBook(bid, ci, si, 'layer1');
+        if (bid && bid !== state.bookId) switchBook(bid, ci, si, targetMode);
+        else if (targetMode === 'glossary') setMode('glossary');
         else jumpToSubtopic(ci, si, 'layer1');
       };
       el.addEventListener('click', openSource);
