@@ -1823,6 +1823,217 @@ html[data-theme="light"] .section-banner::after {
   margin-top: 12px;
 }
 
+/* ================= TANYA KITAB (AI) VIEW ================= */
+.ask-panel {
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.ask-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ask-scope-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.ask-scope-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.ask-scope-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.ask-scope-pill.active {
+  background: var(--emerald-deep);
+  border-color: var(--gold);
+  color: #FEF9E7;
+}
+
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ask-chip-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.ask-chip-btn:hover {
+  border-color: var(--gold);
+  color: var(--text-main);
+}
+
+.ask-textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-body);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 86px;
+}
+
+.ask-textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.ask-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ask-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ask-btn-group button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ask-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ask-status-banner {
+  padding: 12px 15px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.ask-status-banner.error {
+  background: var(--bg-quote);
+  border: 1px solid var(--crimson);
+  color: var(--text-main);
+}
+
+.ask-status-banner.info {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.ask-answer-card {
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-emerald);
+  border-left: 3px solid var(--emerald);
+  margin-bottom: 18px;
+}
+
+.ask-answer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ask-answer-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.ask-model-badge {
+  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  color: var(--text-muted);
+}
+
+.ask-answer-body {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--text-main);
+}
+
+.ask-answer-body p {
+  margin: 0 0 10px;
+}
+
+.ask-answer-body p:last-child {
+  margin-bottom: 0;
+}
+
+.ask-cite-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(223, 186, 99, 0.14);
+  border: 1px solid var(--border-subtle);
+  color: var(--gold);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.ask-sources-heading {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.ask-sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
 /* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 1180px) {
   .hide-lg { display: none; }

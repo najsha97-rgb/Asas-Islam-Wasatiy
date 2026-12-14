@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v10';
+const CACHE_NAME = 'kalimat-wasatiyyah-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -56,6 +56,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.startsWith('/api/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

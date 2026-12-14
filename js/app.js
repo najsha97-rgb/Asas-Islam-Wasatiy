@@ -80,7 +80,7 @@
     bookId: initialBookId,
     chapIdx: 0,
     subIdx: 0,
-    mode: 'layer1', // layer1 | layer2 | layer3 | infographics | glossary | archive | quiz
+    mode: 'layer1', // layer1 | layer2 | layer3 | infographics | glossary | archive | quiz | ask
     langMode: ['bilingual', 'melayu', 'arab'].includes(localStorage.getItem(STORAGE_KEYS.langMode))
       ? localStorage.getItem(STORAGE_KEYS.langMode)
       : 'bilingual',
@@ -122,6 +122,16 @@
   let quizState = loadQuizStateForBook(state.bookId);
 
   let pendingUnlockGroup = null;
+
+  const askState = {
+    scope: 'all', // all | book03 | book05
+    question: '',
+    loading: false,
+    answer: '',
+    error: '',
+    model: '',
+    sources: []
+  };
 
   // DOM References
   const topHeader = document.getElementById('topHeader');
@@ -1133,6 +1143,371 @@
     });
   }
 
+  const ASK_STOPWORDS = new Set([
+    'apa', 'apakah', 'siapa', 'siapakah', 'bila', 'bilakah', 'mana', 'manakah',
+    'bagaimana', 'bagaimanakah', 'mengapa', 'kenapa', 'adakah', 'berapakah',
+    'yang', 'dan', 'atau', 'serta', 'di', 'ke', 'dari', 'daripada', 'kepada',
+    'pada', 'dalam', 'untuk', 'bagi', 'dengan', 'oleh', 'tentang', 'mengenai',
+    'adalah', 'ialah', 'merupakan', 'iaitu', 'yakni', 'ini', 'itu', 'tersebut',
+    'saya', 'aku', 'kita', 'kami', 'anda', 'kamu', 'mereka', 'beliau', 'dia',
+    'boleh', 'dapat', 'ada', 'tiada', 'tidak', 'bukan', 'sila', 'tolong',
+    'terangkan', 'jelaskan', 'nyatakan', 'huraikan', 'ceritakan', 'sebutkan',
+    'maksud', 'erti', 'definisi', 'apalah'
+  ]);
+
+  function normalizeSearchText(raw) {
+    return stripTasykil(String(raw || '').toLowerCase())
+      .replace(/[āàáâ]/g, 'a')
+      .replace(/[īìíî]/g, 'i')
+      .replace(/[ūùúû]/g, 'u')
+      .replace(/ṣ/g, 's')
+      .replace(/ḍ/g, 'd')
+      .replace(/ṭ/g, 't')
+      .replace(/ẓ/g, 'z')
+      .replace(/ḥ/g, 'h')
+      .replace(/[‘’'`´]/g, '')
+      .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function extractSearchTokens(query) {
+    const norm = normalizeSearchText(query);
+    if (!norm) return [];
+    const tokens = norm
+      .split(/\s+/)
+      .filter((t) => t.length >= 2 && !ASK_STOPWORDS.has(t));
+    if (tokens.length > 0) return Array.from(new Set(tokens));
+    return Array.from(new Set(norm.split(/\s+/).filter((t) => t.length >= 2)));
+  }
+
+  function retrieveRelevantPassages(query, scope = 'all') {
+    const bookIds = scope === 'book03' ? ['book03'] : scope === 'book05' ? ['book05'] : ['book03', 'book05'];
+    const tokens = extractSearchTokens(query);
+    const normPhrase = normalizeSearchText(query);
+    if (!tokens.length && normPhrase.length < 2) return [];
+
+    const candidates = [];
+
+    for (const bid of bookIds) {
+      const book = BOOKS[bid];
+      const rTag = bid === 'book03' ? 'R1' : 'R2';
+      (book?.data?.chapters || []).forEach((ch, ci) => {
+        const chTitleNorm = normalizeSearchText(`${ch.number || ''} ${ch.title || ''} ${ch.title_ar || ''}`);
+        (ch.subtopics || []).forEach((sub, si) => {
+          const subTitleNorm = normalizeSearchText(`${sub.title || ''} ${sub.title_ar || ''}`);
+          const summaryNorm = normalizeSearchText((sub.summary_points || []).join(' '));
+          const footnoteNorm = normalizeSearchText(
+            (sub.footnotes || []).map((f) => `${f.ms || ''} ${f.ar || ''}`).join(' ')
+          );
+
+          const msTexts = (sub.malay_items || []).map((it) => it?.text || '').filter(Boolean);
+          const arTexts = (sub.arabic_items || []).map((it) => it?.text || '').filter(Boolean);
+          const bodyNorm = normalizeSearchText(`${msTexts.join(' ')} ${arTexts.join(' ')}`);
+
+          let score = 0;
+          let matchedTokens = 0;
+
+          if (normPhrase.length >= 4) {
+            if (subTitleNorm.includes(normPhrase)) score += 16;
+            if (summaryNorm.includes(normPhrase)) score += 10;
+            if (bodyNorm.includes(normPhrase)) score += 10;
+          }
+
+          for (const tok of tokens) {
+            let hitThisTok = false;
+            if (subTitleNorm.includes(tok)) { score += 8; hitThisTok = true; }
+            if (chTitleNorm.includes(tok)) { score += 4; hitThisTok = true; }
+            if (summaryNorm.includes(tok)) { score += 5; hitThisTok = true; }
+            if (footnoteNorm.includes(tok)) { score += 3; hitThisTok = true; }
+            if (bodyNorm.includes(tok)) {
+              const occurrences = Math.min(4, bodyNorm.split(tok).length - 1);
+              score += 2 + occurrences;
+              hitThisTok = true;
+            }
+            if (hitThisTok) matchedTokens += 1;
+          }
+
+          if (score <= 0) return;
+          score += matchedTokens * 3;
+
+          // Susun petikan ringkas yang paling relevan daripada subtopik ini
+          const scoredParas = msTexts.map((txt, idx) => {
+            const pNorm = normalizeSearchText(`${txt} ${arTexts[idx] || ''}`);
+            let pScore = 0;
+            for (const tok of tokens) {
+              if (pNorm.includes(tok)) pScore += 1;
+            }
+            return { idx, txt, pScore };
+          });
+
+          const topParas = scoredParas
+            .filter((p) => p.pScore > 0)
+            .sort((a, b) => b.pScore - a.pScore || a.idx - b.idx)
+            .slice(0, 6)
+            .sort((a, b) => a.idx - b.idx)
+            .map((p) => p.txt);
+
+          const summaryBlock = (sub.summary_points || []).length
+            ? `Inti Pati: ${(sub.summary_points || []).join(' ')}`
+            : '';
+          const excerptPieces = [
+            summaryBlock,
+            ...(topParas.length ? topParas : msTexts.slice(0, 4))
+          ].filter(Boolean);
+
+          const fullExcerpt = excerptPieces.join('\n').slice(0, 2200);
+          const snippetSource = topParas[0] || msTexts[0] || sub.summary_points?.[0] || '';
+
+          candidates.push({
+            bookId: bid,
+            ci,
+            si,
+            score,
+            ref: `${rTag} • ${ch.number} • ${sub.title}, Hlm. ${sub.page_range || '-'}`,
+            tag: `[${rTag}] ${ch.number} • ${sub.title} (Hlm. ${sub.page_range || '-'})`,
+            snippet: snippetSource.slice(0, 175) + (snippetSource.length > 175 ? '...' : ''),
+            text: fullExcerpt
+          });
+        });
+      });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates.slice(0, 4);
+  }
+
+  function formatAskAnswerHtml(rawText) {
+    const safe = esc(rawText);
+    const withFormatting = safe
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[(R[12]\s*[•·][^\]\n]+)\]/g, '<span class="ask-cite-tag">[$1]</span>');
+    return withFormatting
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+      .join('');
+  }
+
+  async function submitAskQuestion() {
+    const q = String(askState.question || '').trim();
+    if (q.length < 3) {
+      askState.error = 'Sila taip soalan sekurang-kurangnya 3 aksara.';
+      renderAskView();
+      return;
+    }
+
+    if (!navigator.onLine) {
+      askState.error = 'Anda sedang berada di luar talian (offline). Ciri Tanya Kitab (AI) memerlukan sambungan internet, namun anda masih boleh menggunakan Carian Dwibahasa (Ctrl+K) secara offline.';
+      renderAskView();
+      return;
+    }
+
+    const passages = retrieveRelevantPassages(q, askState.scope);
+    askState.sources = passages;
+    askState.answer = '';
+    askState.error = '';
+    askState.model = '';
+
+    if (!passages.length) {
+      askState.error = 'Tiada petikan kata kunci yang sepadan ditemui dalam data kedua-dua risalah. Cuba gunakan kata kunci lain (contoh: wasatiyyah, ghuluw, toleransi, taysir, muwatinun, fiqh baharu).';
+      renderAskView();
+      return;
+    }
+
+    askState.loading = true;
+    renderAskView();
+
+    try {
+      const resp = await fetch('./api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          passages: passages.map((p) => ({ ref: p.ref, text: p.text }))
+        })
+      });
+
+      const contentType = resp.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await resp.json().catch(() => null) : null;
+
+      if (!resp.ok) {
+        if (resp.status === 404 || resp.status === 405) {
+          throw new Error('Endpoint /api/ask tidak ditemui di pelayan ini. Pastikan aplikasi dijalankan melalui Cloudflare Pages (atau wrangler pages dev secara tempatan).');
+        }
+        throw new Error(data?.error || `Permintaan gagal (status ${resp.status}).`);
+      }
+
+      askState.answer = data?.answer || '';
+      askState.model = data?.model || '';
+      if (!askState.answer) {
+        askState.error = 'Tiada jawapan diterima daripada AI. Sila cuba lagi.';
+      }
+    } catch (err) {
+      askState.error = err?.message || 'Gagal menghubungi perkhidmatan AI buat masa ini.';
+    } finally {
+      askState.loading = false;
+      renderAskView();
+    }
+  }
+
+  function renderAskView() {
+    const samplePrompts = [
+      'Apakah maksud wasatiyyah dan dua jalan yang membinasakan umat?',
+      'Apakah ciri toleransi Islam menurut Prof. Dr. Wahbah al-Zuhayli?',
+      'Nyatakan lapan fiqh baharu yang digariskan oleh al-Qaradawi.',
+      'Bagaimana Islam melayan hak warga minoriti bukan Islam?'
+    ];
+
+    const scopeOptions = [
+      { id: 'all', label: 'Semua Risalah (R1 + R2)' },
+      { id: 'book03', label: 'Risalah 1 · al-Qaraḍāwī' },
+      { id: 'book05', label: 'Risalah 2 · al-Zuḥaylī' }
+    ];
+
+    const offlineNotice = !navigator.onLine
+      ? `<div class="ask-status-banner info">Anda sedang berada di luar talian (offline). Sambungkan internet untuk menggunakan Tanya Kitab (AI).</div>`
+      : '';
+
+    const errorHtml = askState.error
+      ? `<div class="ask-status-banner error">${esc(askState.error)}</div>`
+      : '';
+
+    const loadingHtml = askState.loading
+      ? `<div class="ask-status-banner info">Sedang menapis petikan risalah &amp; menyusun jawapan daripada Gemini...</div>`
+      : '';
+
+    const answerHtml = askState.answer
+      ? `<section class="ask-answer-card" aria-live="polite">
+          <div class="ask-answer-header">
+            <span class="ask-answer-title">Jawapan Berasaskan Teks Risalah</span>
+            ${askState.model ? `<span class="ask-model-badge">Model: ${esc(askState.model)}</span>` : ''}
+          </div>
+          <div class="ask-answer-body">${formatAskAnswerHtml(askState.answer)}</div>
+        </section>`
+      : '';
+
+    const sourcesHtml = askState.sources.length
+      ? `<section aria-label="Petikan Rujukan yang Dipadankan">
+          <h3 class="ask-sources-heading">Petikan Risalah yang Dirujuk (${askState.sources.length} padanan teratas — klik untuk buka bab asal):</h3>
+          <div class="ask-sources-grid">
+            ${askState.sources.map((s) => `
+              <div class="search-hit ask-source-hit" role="button" tabindex="0" data-hit-book="${esc(s.bookId)}" data-hit-c="${s.ci}" data-hit-s="${s.si}">
+                <div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:4px;">${esc(s.tag)}</div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">${esc(s.snippet)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>`
+      : '';
+
+    readerShell.innerHTML = `
+      <div class="section-banner">
+        <h2>Tanya Kitab (AI) — Rujukan Terkawal Risalah 1 &amp; 2</h2>
+        <p>Sistem menapis petikan paling relevan daripada data tempatan kedua-dua risalah terlebih dahulu, kemudian Gemini AI menyusun jawapan <strong>hanya berpandukan petikan tersebut</strong> berserta rujukan bab dan halaman.</p>
+      </div>
+
+      ${offlineNotice}
+
+      <section class="ask-panel">
+        <div class="ask-scope-row" role="group" aria-label="Skop Carian Risalah">
+          <span class="ask-scope-label">Skop carian:</span>
+          ${scopeOptions.map((opt) => `
+            <button class="ask-scope-pill ${askState.scope === opt.id ? 'active' : ''}" data-ask-scope="${opt.id}" type="button" ${askState.loading ? 'disabled' : ''}>${esc(opt.label)}</button>
+          `).join('')}
+        </div>
+
+        <div class="ask-chips" aria-label="Contoh Soalan">
+          ${samplePrompts.map((sp) => `
+            <button class="ask-chip-btn" data-ask-sample="${esc(sp)}" type="button" ${askState.loading ? 'disabled' : ''}>${esc(sp)}</button>
+          `).join('')}
+        </div>
+
+        <form id="askKitabForm">
+          <textarea
+            id="askQuestionInput"
+            class="ask-textarea"
+            rows="3"
+            maxlength="600"
+            placeholder="Taip soalan anda tentang kandungan Risalah 1 atau Risalah 2 (BM atau Arab)..."
+            ${askState.loading ? 'disabled' : ''}
+          >${esc(askState.question)}</textarea>
+          <div class="ask-form-actions">
+            <div class="ask-btn-group">
+              <button class="btn-primary-emerald" id="btnAskSubmit" type="submit" ${askState.loading ? 'disabled' : ''}>
+                ${askState.loading ? 'Menjana Jawapan...' : 'Tanya Kitab'}
+              </button>
+              <button class="btn-outline" id="btnAskClear" type="button" ${askState.loading ? 'disabled' : ''}>Kosongkan</button>
+            </div>
+            <span class="ask-hint">Tekan Ctrl+Enter untuk hantar • Semak nas asal pada rujukan di bawah</span>
+          </div>
+        </form>
+      </section>
+
+      ${loadingHtml}
+      ${errorHtml}
+      ${answerHtml}
+      ${sourcesHtml}
+    `;
+
+    const inputEl = document.getElementById('askQuestionInput');
+    inputEl?.addEventListener('input', (e) => {
+      askState.question = e.target.value;
+    });
+    inputEl?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !askState.loading) {
+        e.preventDefault();
+        submitAskQuestion();
+      }
+    });
+
+    document.getElementById('askKitabForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!askState.loading) submitAskQuestion();
+    });
+
+    document.getElementById('btnAskClear')?.addEventListener('click', () => {
+      askState.question = '';
+      askState.answer = '';
+      askState.error = '';
+      askState.model = '';
+      askState.sources = [];
+      renderAskView();
+      document.getElementById('askQuestionInput')?.focus();
+    });
+
+    readerShell.querySelectorAll('[data-ask-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        askState.scope = btn.dataset.askScope;
+        renderAskView();
+      });
+    });
+
+    readerShell.querySelectorAll('[data-ask-sample]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        askState.question = btn.dataset.askSample;
+        renderAskView();
+        document.getElementById('askQuestionInput')?.focus();
+      });
+    });
+
+    readerShell.querySelectorAll('.ask-source-hit').forEach((el) => {
+      const openSource = () => {
+        const bid = el.dataset.hitBook;
+        const ci = Number(el.dataset.hitC);
+        const si = Number(el.dataset.hitS);
+        if (bid && bid !== state.bookId) switchBook(bid, ci, si, 'layer1');
+        else jumpToSubtopic(ci, si, 'layer1');
+      };
+      el.addEventListener('click', openSource);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSource();
+        }
+      });
+    });
+  }
+
   function renderMain() {
     if (state.mode === 'layer1') renderReaderView();
     else if (state.mode === 'layer2') renderLayer2Summary();
@@ -1141,6 +1516,7 @@
     else if (state.mode === 'glossary') renderGlossaryView();
     else if (state.mode === 'archive') renderArchiveView();
     else if (state.mode === 'quiz') renderQuizView();
+    else if (state.mode === 'ask') renderAskView();
 
     if (state.mode !== 'layer1') {
       const endBar = document.createElement('div');
