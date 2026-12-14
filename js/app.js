@@ -360,7 +360,7 @@
         const ec = ev && ev.error ? String(ev.error) : '';
         if (ec === 'canceled' || ec === 'interrupted') return;
         stopTTS();
-        alert('Suara Arab tidak dapat dimainkan. Pastikan pek suara Arabic dipasang pada tetapan Teks-ke-Pertuturan telefon.');
+        alert('Suara Arab gagal dimainkan. Sila guna pelayar Chrome, Firefox atau Edge (elak Samsung/Mi Browser) dan pastikan pek suara Arabic dipasang pada tetapan Teks-ke-Pertuturan telefon.');
       };
       window.speechSynthesis.speak(utt);
     };
