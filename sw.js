@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v11';
+const CACHE_NAME = 'kalimat-wasatiyyah-v12';
 const ASSETS = [
   './',
   './index.html',

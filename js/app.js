@@ -1297,7 +1297,7 @@
     }
 
     if (!navigator.onLine) {
-      askState.error = 'Anda sedang berada di luar talian (offline). Ciri Tanya Kitab (AI) memerlukan sambungan internet, namun anda masih boleh menggunakan Carian Dwibahasa (Ctrl+K) secara offline.';
+      askState.error = 'Anda sedang berada di luar talian (offline). Ciri Tanya Buku (AI) memerlukan sambungan internet, namun anda masih boleh menggunakan Carian Dwibahasa (Ctrl+K) secara offline.';
       renderAskView();
       return;
     }
@@ -1365,7 +1365,7 @@
     ];
 
     const offlineNotice = !navigator.onLine
-      ? `<div class="ask-status-banner info">Anda sedang berada di luar talian (offline). Sambungkan internet untuk menggunakan Tanya Kitab (AI).</div>`
+      ? `<div class="ask-status-banner info">Anda sedang berada di luar talian (offline). Sambungkan internet untuk menggunakan Tanya Buku (AI).</div>`
       : '';
 
     const errorHtml = askState.error
@@ -1402,7 +1402,7 @@
 
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>Tanya Kitab (AI) — Rujukan Terkawal Risalah 1 &amp; 2</h2>
+        <h2>Tanya Buku (AI) — Rujukan Terkawal Risalah 1 &amp; 2</h2>
         <p>Sistem menapis petikan paling relevan daripada data tempatan kedua-dua risalah terlebih dahulu, kemudian Gemini AI menyusun jawapan <strong>hanya berpandukan petikan tersebut</strong> berserta rujukan bab dan halaman.</p>
       </div>
 
@@ -1434,7 +1434,7 @@
           <div class="ask-form-actions">
             <div class="ask-btn-group">
               <button class="btn-primary-emerald" id="btnAskSubmit" type="submit" ${askState.loading ? 'disabled' : ''}>
-                ${askState.loading ? 'Menjana Jawapan...' : 'Tanya Kitab'}
+                ${askState.loading ? 'Menjana Jawapan...' : 'Tanya Buku'}
               </button>
               <button class="btn-outline" id="btnAskClear" type="button" ${askState.loading ? 'disabled' : ''}>Kosongkan</button>
             </div>
