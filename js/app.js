@@ -270,11 +270,40 @@
     sidebarBackdrop?.classList.add('show');
   }
 
-  // ==================== TTS (ARABIC VOICE) ====================
+  // ==================== TTS (ARABIC VOICE + HYBRID R2 MP3) ====================
+  const R2_AUDIO_BASE = 'https://pub-b787df2470f24616a37ee7897414a45b.r2.dev/kalimat-wasatiyyah';
+  let r2AudioKeys = new Set();
+  const ttsAudio = new Audio();
+  ttsAudio.preload = 'auto';
+
+  async function loadR2AudioManifest() {
+    try {
+      const resp = await fetch(`${R2_AUDIO_BASE}/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const payload = await resp.json();
+      if (payload && Array.isArray(payload.keys)) {
+        r2AudioKeys = new Set(payload.keys);
+      }
+    } catch (_) {}
+  }
+
+  function stopR2Audio() {
+    ttsAudio.onended = null;
+    ttsAudio.onerror = null;
+    try {
+      ttsAudio.pause();
+      if (ttsAudio.getAttribute('src')) {
+        ttsAudio.removeAttribute('src');
+        ttsAudio.load();
+      }
+    } catch (_) {}
+  }
+
   function stopTTS() {
     state.ttsSessionId += 1;
     state.ttsPlayingAll = false;
     state.ttsPlayingCardIdx = -1;
+    stopR2Audio();
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
@@ -326,15 +355,10 @@
     return out;
   }
 
-  function speakArabicText(text, cardIdx = -1, onEnd = null) {
-    if (!('speechSynthesis' in window)) {
+  function speakArabicText(text, cardIdx = -1, onEnd = null, audioKey = null) {
+    const hasR2 = Boolean(audioKey && r2AudioKeys.has(audioKey));
+    if (!hasR2 && !('speechSynthesis' in window)) {
       alert('Pelayar anda tidak menyokong bacaan suara Arab.');
-      return;
-    }
-    const voice = getArabicVoice();
-    const chunks = splitArabicTtsChunks(text, 155);
-    if (!chunks.length) {
-      if (onEnd) onEnd();
       return;
     }
     const sid = state.ttsSessionId;
@@ -344,27 +368,61 @@
         b.classList.toggle('playing', Number(b.dataset.idx) === cardIdx);
       });
     }
-    let ci = 0;
-    const speakChunk = () => {
-      if (sid !== state.ttsSessionId) return;
-      if (ci >= chunks.length) {
+
+    if (hasR2) {
+      stopR2Audio();
+      ttsAudio.src = `${R2_AUDIO_BASE}/${encodeURIComponent(audioKey)}.mp3`;
+      ttsAudio.playbackRate = state.ttsRate || 0.95;
+      ttsAudio.onended = () => {
+        if (sid === state.ttsSessionId && onEnd) onEnd();
+      };
+      ttsAudio.onerror = () => {
+        if (sid !== state.ttsSessionId) return;
+        if ('speechSynthesis' in window && getArabicVoice()) {
+          startSpeechSynth();
+        } else {
+          stopTTS();
+          alert('Gagal memuat audio Arab dari R2 — semak sambungan internet.');
+        }
+      };
+      const p = ttsAudio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { if (ttsAudio.onerror) ttsAudio.onerror(); });
+      }
+      return;
+    }
+
+    const startSpeechSynth = () => {
+      if (!('speechSynthesis' in window)) { stopTTS(); return; }
+      const voice = getArabicVoice();
+      const chunks = splitArabicTtsChunks(text, 155);
+      if (!chunks.length) {
         if (onEnd) onEnd();
         return;
       }
-      const utt = new SpeechSynthesisUtterance(chunks[ci++]);
-      utt.lang = (voice && voice.lang) ? voice.lang : 'ar-SA';
-      utt.rate = state.ttsRate;
-      if (voice) utt.voice = voice;
-      utt.onend = () => { if (sid === state.ttsSessionId) speakChunk(); };
-      utt.onerror = (ev) => {
-        const ec = ev && ev.error ? String(ev.error) : '';
-        if (ec === 'canceled' || ec === 'interrupted') return;
-        stopTTS();
-        alert('Suara Arab gagal dimainkan. Sila guna pelayar Chrome, Firefox atau Edge (elak Samsung/Mi Browser) dan pastikan pek suara Arabic dipasang pada tetapan Teks-ke-Pertuturan telefon.');
+      let ci = 0;
+      const speakChunk = () => {
+        if (sid !== state.ttsSessionId) return;
+        if (ci >= chunks.length) {
+          if (onEnd) onEnd();
+          return;
+        }
+        const utt = new SpeechSynthesisUtterance(chunks[ci++]);
+        utt.lang = (voice && voice.lang) ? voice.lang : 'ar-SA';
+        utt.rate = state.ttsRate;
+        if (voice) utt.voice = voice;
+        utt.onend = () => { if (sid === state.ttsSessionId) speakChunk(); };
+        utt.onerror = (ev) => {
+          const ec = ev && ev.error ? String(ev.error) : '';
+          if (ec === 'canceled' || ec === 'interrupted') return;
+          stopTTS();
+          alert('Suara Arab gagal dimainkan. Sila guna pelayar Chrome, Firefox atau Edge (elak Samsung/Mi Browser) dan pastikan pek suara Arabic dipasang pada tetapan Teks-ke-Pertuturan telefon.');
+        };
+        window.speechSynthesis.speak(utt);
       };
-      window.speechSynthesis.speak(utt);
+      speakChunk();
     };
-    speakChunk();
+    startSpeechSynth();
   }
 
   function playAllArabicInSubtopic() {
@@ -391,8 +449,9 @@
       }
       const txt = sub.arabic_items[idx].text;
       const currentIdx = idx;
+      const aKey = `${state.bookId}_${sub.id}_${currentIdx}`;
       idx += 1;
-      speakArabicText(txt, currentIdx, step);
+      speakArabicText(txt, currentIdx, step, aKey);
     };
     step();
   }
@@ -704,7 +763,7 @@
         const alreadyPlaying = btn.classList.contains('playing');
         stopTTS();
         if (!alreadyPlaying && arItems[i]?.text) {
-          speakArabicText(arItems[i].text, i, () => stopTTS());
+          speakArabicText(arItems[i].text, i, () => stopTTS(), `${state.bookId}_${sub.id}_${i}`);
         }
       });
     });
@@ -2065,6 +2124,7 @@
     renderSidebar();
     updateModeTabs();
     renderMain();
+    loadR2AudioManifest();
     registerSW();
   }
 

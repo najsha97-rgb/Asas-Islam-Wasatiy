@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v13-tts5';
+const CACHE_NAME = 'kalimat-wasatiyyah-v13-r2';
 const ASSETS = [
   './',
   './index.html',
@@ -55,8 +55,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.headers.has('range') || /\.mp3(\?|$)/i.test(event.request.url)) return;
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
   if (reqUrl.pathname.startsWith('/api/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
