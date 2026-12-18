@@ -1,5 +1,6 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v14-pbi';
+const CACHE_NAME = 'kalimat-wasatiyyah-v14-pbi-infaq';
 const ASSETS = [
+  './images/qr-infaq-duitnow.jpg',
   './',
   './Gagasan_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf',
   './docs/Sumbangan_Asas_Islam_Wasatiy_Dalam_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf',
