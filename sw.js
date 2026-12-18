@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v14-pbi-infaq';
+const CACHE_NAME = 'kalimat-wasatiyyah-v14-pbi-infaq-v2';
 const ASSETS = [
   './images/qr-infaq-duitnow.jpg',
   './',
