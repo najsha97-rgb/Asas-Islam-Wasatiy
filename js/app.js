@@ -1749,6 +1749,138 @@
     });
   }
 
+  function renderPeradabanView() {
+    if (!readerShell) return;
+    const isBook05 = state.bookId === 'book05';
+    const pillars = [
+      {
+        num: '1. Tasawur & Akidah',
+        desc: 'Tauhid murni bebas khurafat dan pengkafiran melulu; menyatukan hubungan insan dengan Allah, alam dan sesama manusia (Asas 1–3).'
+      },
+      {
+        num: '2. Kepimpinan Berwibawa',
+        desc: 'Kepimpinan berpandukan fiqh al-awlawiyyāt, fiqh al-wāqi‘, dan syura yang menolak keangkuhan kuasa (Mercu Tanda 11–18).'
+      },
+      {
+        num: '3. Kedaulatan Syarak',
+        desc: 'Penguasaan Lapan Fiqh Baharu dan kaedah raf‘ al-ḥaraj supaya syariat menjadi rahmat dan penyelesaian praktikal.'
+      },
+      {
+        num: '4. Ekonomi Beretika',
+        desc: 'Keseimbangan hak milik individu dan maslahat awam, pengagihan adil, serta sistem muamalat bebas riba (Horizon 9).'
+      },
+      {
+        num: '5. Kesatuan Ummah',
+        desc: 'Adab ikhtilaf (fiqh al-ikhtilāf), samāḥah sesama Muslim, dan perpaduan di atas perkara usul yang disepakati.'
+      },
+      {
+        num: '6. Pertahanan & Keselamatan',
+        desc: 'Prinsip keamanan antarabangsa berteraskan keadilan dan kesiapsiagaan mempertahankan kedaulatan tanpa pencerobohan (Horizon 8).'
+      },
+      {
+        num: '7. Pendidikan & Modal Insan',
+        desc: 'Reformasi kefahaman agama menggabungkan penguasaan turāth tulen dengan keterbukaan ilmu moden (Mercu Tanda 26–30).'
+      },
+      {
+        num: '8. Integriti Sosial & Budaya',
+        desc: 'Budaya dialog konstruktif dengan Ahli Kitab serta masyarakat majmuk berasaskan rahmat dan kemuliaan insan (5 Teras Toleransi).'
+      }
+    ];
+
+    readerShell.innerHTML = `
+      <div class="pbi-view">
+        <div class="section-banner">
+          <span class="pbi-kicker">Kerangka Wawasan UM · KN · PBI</span>
+          <h2>Sumbangan Siri Asas Islam Wasatiy kepada Ummah Fadhilah, Kuasa Nasional &amp; Peradaban Baru Islam</h2>
+          <p>Pemetaan strategik gabungan <strong>Risalah 1: <em>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah</em></strong> (Prof. Dr. Yūsuf al-Qaraḍāwī) dan <strong>Risalah 2: <em>Wasaṭiyyat al-Islām wa Samāḥatuh</em></strong> (Prof. Dr. Wahbah al-Zuḥaylī) dalam membina umat pertengahan yang seimbang antara keaslian nas (<em>thawābit</em>) dan dinamika zaman (<em>mutaghayyirāt</em>).</p>
+          <div class="pbi-doc-actions">
+            <a class="btn-primary-emerald" href="./docs/Sumbangan_Asas_Islam_Wasatiy_Dalam_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf" target="_blank" rel="noopener">Muat Turun PDF Sumbangan Siri (267 KB)</a>
+            <a class="btn-outline" href="./docs/Sumbangan_Asas_Islam_Wasatiy_Dalam_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.docx" download>Muat Turun DOCX Sumbangan Siri</a>
+            <a class="btn-outline" href="./Gagasan_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf" target="_blank" rel="noopener">Dokumen Am Gagasan UM, KN &amp; PBI (425 KB)</a>
+          </div>
+        </div>
+
+        <section class="info-card">
+          <h3>1. Kedudukan Strategik Kedua-dua Karya dalam Gagasan UM, KN &amp; PBI</h3>
+          <p>Siri WebPWA Asas Islam Wasatiy menggabungkan dua karya induk ulama abad ke-21 yang saling melengkapi sebagai benteng epistemologi pembinaan umat: memelihara Ummah Fadhilah dan Kuasa Nasional daripada dua kutub kerosakan — ekstremisme melampau (<em>al-ghuluw</em>) dan pencairan identiti sekular (<em>al-tafrīṭ</em>).</p>
+          <div class="pbi-domains-grid" style="margin-top:12px;">
+            <article class="pbi-risalah-card ${!isBook05 ? 'active' : ''}">
+              <span class="pbi-code-badge">Risalah 1 ${!isBook05 ? '· Sedang Dibuka' : ''}</span>
+              <h3>Kalimāt fī al-Wasaṭiyyah al-Islāmiyyah wa Ma‘ālimuhā</h3>
+              <p>Karya <strong>Prof. Dr. Yūsuf al-Qaraḍāwī</strong> yang merumuskan <strong>30 Mercu Tanda al-Wasaṭiyyah</strong> dan <strong>Lapan Cabang Fiqh Baharu</strong> (<em>maqāṣid, awlawiyyāt, sunan, muwāzanāt, ma’ālāt, ikhtilāf, wāqi‘, taghyīr</em>).</p>
+              <button class="btn-outline" id="btnPbiOpenR1" type="button">Buka Risalah 1</button>
+            </article>
+            <article class="pbi-risalah-card ${isBook05 ? 'active' : ''}">
+              <span class="pbi-code-badge">Risalah 2 ${isBook05 ? '· Sedang Dibuka' : ''}</span>
+              <h3>Wasaṭiyyat al-Islām wa Samāḥatuh</h3>
+              <p>Karya <strong>Prof. Dr. Wahbah al-Zuḥaylī</strong> yang membentangkan <strong>3 Asas Hubungan Islam</strong> (Tuhan, Alam &amp; Insan), <strong>13 Horizon Wasaṭiyyah</strong>, <strong>5 Teras Toleransi</strong> (<em>samāḥah</em>) dan <strong>2 Piagam Dialog al-Quran</strong>.</p>
+              <button class="btn-outline" id="btnPbiOpenR2" type="button">Buka Risalah 2</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="pbi-domains-grid" aria-label="Tiga Dimensi UM KN PBI">
+          <article class="pbi-domain-card">
+            <span class="pbi-code-badge">UM · Ummah Fadhilah</span>
+            <h3>Akidah Seimbang, Akhlak &amp; Masyarakat Berlapang Dada</h3>
+            <p>Membina keimanan yang rasional dan rohani yang aktif (al-Qaraḍāwī, Mercu Tanda 1–10) serta memelihara fitrah insan dan hubungan sosial yang penuh rahmat dan kelapangan jiwa (al-Zuḥaylī, 3 Asas Hubungan &amp; Horizon 1–6).</p>
+          </article>
+          <article class="pbi-domain-card">
+            <span class="pbi-code-badge">KN · Kuasa Nasional</span>
+            <h3>Tadbir Urus Maqāṣid, Keadilan Sivil &amp; Keamanan</h3>
+            <p>Memandu pengurusan negara melalui Lapan Fiqh Baharu — khususnya <em>fiqh al-awlawiyyāt</em> dan <em>fiqh al-muwāzanāt</em> — bersama pemerintahan adil, ekonomi beretika, dan keadilan sivil terhadap masyarakat majmuk (Horizon 7–11 &amp; Mercu Tanda 15–25).</p>
+          </article>
+          <article class="pbi-domain-card">
+            <span class="pbi-code-badge">PBI · Peradaban Baru Islam</span>
+            <h3>Ummatan Wasaṭan, Tajdid &amp; Dialog Sejagat</h3>
+            <p>Mengangkat kedudukan <em>Ummatan Wasaṭan</em> (al-Baqarah: 143) sebagai saksi keadilan dunia, memacu dialog tamadun berhikmah (al-Naḥl: 125 &amp; al-‘Ankabūt: 46), serta membebaskan ijtihad semasa tanpa mengorbankan <em>thawābit</em>.</p>
+          </article>
+        </section>
+
+        <section class="info-card">
+          <h3>2. Pemetaan dengan Lapan (8) Tonggak Kuasa Nasional</h3>
+          <div class="pbi-table-wrap">
+            <table class="pbi-table">
+              <thead>
+                <tr>
+                  <th>Tonggak Kuasa Nasional</th>
+                  <th>Pengisian Gabungan Kalimāt fī al-Wasaṭiyyah &amp; Wasaṭiyyat al-Islām</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pillars.map((item) => `
+                  <tr>
+                    <td><strong>${esc(item.num)}</strong></td>
+                    <td>${esc(item.desc)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="info-card pbi-wasatiyyah-card">
+          <span class="pbi-code-badge">Bahagian Akhir · Khusus Siri Asas Islam Wasatiy</span>
+          <h3>3. Sumbangan Buku kepada Konsep Wasaṭiyyah</h3>
+          <p>Dalam tradisi keilmuan Islam kontemporari, gandingan kedua-dua buku dalam Siri Asas Islam Wasatiy ini memberikan sumbangan konseptual yang amat besar dalam membumikan istilah <em>al-wasaṭiyyah</em> daripada slogan umum kepada disiplin ilmu yang terukur. Prof. Dr. Yūsuf al-Qaraḍāwī dalam <em>Kalimāt fī al-Wasaṭiyyah</em> menukarkan konsep wasaṭiyyah kepada 30 mercu tanda operasional — bermula daripada kefahaman syumul, keseimbangan antara roh dan jasad, ketegasan <em>thawābit</em> dengan keanjalan <em>mutaghayyirāt</em>, sehinggalah pembinaan lapan cabang fiqh baharu yang mengawal umat daripada sikap <em>taqdīs</em> melulu terhadap warisan silam mahupun penolakan total terhadap <em>turāth</em>.</p>
+          <p>Sementara itu, Prof. Dr. Wahbah al-Zuḥaylī dalam <em>Wasaṭiyyat al-Islām wa Samāḥatuh</em> melengkapkan paksi tersebut dengan memadukan konsep <em>Ummatan Wasaṭan</em> bersama <em>samāḥah</em> (kelapangan dan toleransi syarak) merentasi 13 horizon kehidupan serta dua piagam dialog al-Quran. Sinergi kedua-dua karya ini memastikan konsep wasaṭiyyah tidak disalahertikan sebagai sikap pasif atau apologetik terhadap liberalisme; sebaliknya ia menjadi neraca keadilan rabbani yang menggerakkan pembinaan Ummah Fadhilah, mengukuhkan Kuasa Nasional yang berwibawa, dan menerajui Peradaban Baru Islam yang aman, adil, serta <em>raḥmatan lil-‘ālamīn</em>.</p>
+          <ul class="pbi-keys-list">
+            <li>Satukan <em>fiqh al-awlawiyyāt</em> dan <em>fiqh al-muwāzanāt</em> dalam setiap dasar masyarakat, dakwah, dan kenegaraan.</li>
+            <li>Bezakan secara tegas antara <em>thawābit</em> syariat yang kekal dengan <em>mutaghayyirāt</em> wasilah pentadbiran semasa.</li>
+            <li>Terjemahkan <em>samāḥah</em> Islam sebagai rahmat dan keadilan berprinsip, bukan pencairan akidah mahupun kekerasan melampau.</li>
+          </ul>
+        </section>
+      </div>
+    `;
+
+    document.getElementById('btnPbiOpenR1')?.addEventListener('click', () => {
+      switchBook('book03', 0, 0, 'layer1');
+    });
+    document.getElementById('btnPbiOpenR2')?.addEventListener('click', () => {
+      switchBook('book05', 0, 0, 'layer1');
+    });
+  }
+
   function renderMain() {
     if (state.mode === 'layer1') renderReaderView();
     else if (state.mode === 'layer2') renderLayer2Summary();
@@ -1758,6 +1890,7 @@
     else if (state.mode === 'archive') renderArchiveView();
     else if (state.mode === 'quiz') renderQuizView();
     else if (state.mode === 'ask') renderAskView();
+    else if (state.mode === 'peradaban') renderPeradabanView();
 
     if (state.mode !== 'layer1') {
       const endBar = document.createElement('div');

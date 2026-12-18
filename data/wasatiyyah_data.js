@@ -10,7 +10,7 @@ window.WASATIYYAH_DATA = {
     {
       "id": "bab1",
       "number": "BAB 1",
-      "title": "Pendahuluan Kitab",
+      "title": "Pendahuluan Buku",
       "title_ar": "مُقَدِّمَةُ الْكِتَابِ",
       "subtopics": [
         {

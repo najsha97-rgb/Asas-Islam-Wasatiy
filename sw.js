@@ -1,6 +1,9 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v13-r2-pbi-buku';
+const CACHE_NAME = 'kalimat-wasatiyyah-v14-pbi';
 const ASSETS = [
   './',
+  './Gagasan_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf',
+  './docs/Sumbangan_Asas_Islam_Wasatiy_Dalam_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf',
+  './docs/Sumbangan_Asas_Islam_Wasatiy_Dalam_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.docx',
   './index.html',
   './manifest.json',
   './css/style.css',

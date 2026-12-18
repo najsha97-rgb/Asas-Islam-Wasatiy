@@ -2155,3 +2155,139 @@ html[data-theme="light"] .section-banner::after {
     border-color: Highlight;
   }
 }
+
+/* ==================== UMMAH FADHILAH, KUASA NASIONAL & PBI ==================== */
+.pbi-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pbi-kicker {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  margin-bottom: 10px;
+}
+
+.pbi-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pbi-doc-actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pbi-domains-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.pbi-domain-card,
+.pbi-risalah-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.pbi-risalah-card.active {
+  border-color: var(--border-emerald);
+  box-shadow: 0 0 0 1px var(--border-emerald);
+}
+
+.pbi-code-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--emerald);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-emerald);
+  margin-bottom: 6px;
+}
+
+.pbi-domain-card h3,
+.pbi-risalah-card h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.pbi-domain-card p,
+.pbi-risalah-card p,
+.pbi-view .info-card p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0 0 10px;
+}
+
+.pbi-domain-card p:last-child,
+.pbi-risalah-card p:last-child,
+.pbi-view .info-card p:last-child {
+  margin-bottom: 0;
+}
+
+.pbi-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.pbi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.pbi-table th {
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+  color: var(--gold);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.pbi-table td {
+  padding: 10px 12px;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.pbi-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pbi-wasatiyyah-card {
+  border-left: 4px solid var(--gold);
+}
+
+.pbi-keys-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--text-main);
+  line-height: 1.65;
+}
+
+.pbi-keys-list li + li {
+  margin-top: 6px;
+}
