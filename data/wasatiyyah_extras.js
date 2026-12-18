@@ -103,7 +103,7 @@ window.WASATIYYAH_EXTRAS = {
           "tag": "1. 1960M • Pencetus Awal",
           "tone": "gold",
           "points": [
-            "Kitab al-Ḥalāl wa al-Ḥarām fī al-Islām",
+            "Buku al-Ḥalāl wa al-Ḥarām fī al-Islām",
             "Menolak pembaratan & kejumudan taqlid",
             "Kaedah muwāzanah serta tarjīḥ dalil"
           ]
@@ -317,7 +317,7 @@ window.WASATIYYAH_EXTRAS = {
       "subIdx": 0,
       "summary": "Mengikuti perjalanan penulisan Dr. Yūsuf al-Qaraḍāwī sejak 1960M menolak ekstremisme dan pembaratan menerusi kaedah perbandingan dalil.",
       "objectives": [
-        "Mengenal pasti sumbangan kitab al-Ḥalāl wa al-Ḥarām dan siri karya 'antara dua kutub'.",
+        "Mengenal pasti sumbangan buku al-Ḥalāl wa al-Ḥarām dan siri karya 'antara dua kutub'.",
         "Menjelaskan keperluan kekuatan hujah dan kebebasan daripada ta‘aṣṣub mazhab."
       ]
     },
@@ -402,7 +402,7 @@ window.WASATIYYAH_EXTRAS = {
       "summary": "Ulang kaji pantas kesemua 30 mercu tanda al-Wasaṭiyyah dalam bentuk rumusan padat bagi tujuan usrah, pengajaran, dan penghayatan amali.",
       "objectives": [
         "Merumuskan 30 mercu tanda al-Wasaṭiyyah ke dalam pelan tindakan dakwah dan pendidikan.",
-        "Menguji kefahaman menyeluruh melalui 40 soalan kuiz interaktif kitab."
+        "Menguji kefahaman menyeluruh melalui 40 soalan kuiz interaktif buku."
       ]
     }
   ],
@@ -556,7 +556,7 @@ window.WASATIYYAH_EXTRAS = {
     {
       "name": "Prof. Dr. Yūsuf al-Qaraḍāwī",
       "arab": "الأستاذ الدكتور يوسف القرضاوي",
-      "role": "Pengarang Kitab & Pengasas Kesatuan Ulama Muslimin Sedunia (IUMS)",
+      "role": "Pengarang Buku & Pengasas Kesatuan Ulama Muslimin Sedunia (IUMS)",
       "era": "1926 – 2022 M",
       "contribution": "Mencorakkan istilah dan kerangka ilmiah al-Wasaṭiyyah al-Islāmiyyah sejak al-Ḥalāl wa al-Ḥarām (1960M) sehingga merumuskan 30 Mercu Tanda al-Wasaṭiyyah."
     },
@@ -607,7 +607,7 @@ window.WASATIYYAH_EXTRAS = {
       "arab": "الاتحاد العالمي لعلماء المسلمين",
       "role": "Institusi Ulama Antarabangsa",
       "era": "Ditubuhkan Julai 2004 M di London",
-      "contribution": "Menerima dokumen ‘Dua Puluh Mercu Tanda al-Wasaṭiyyah’ sebagai piagam manhaj rasmi ulama dunia sebelum dikembangkan menjadi 30 mercu tanda dalam kitab ini."
+      "contribution": "Menerima dokumen ‘Dua Puluh Mercu Tanda al-Wasaṭiyyah’ sebagai piagam manhaj rasmi ulama dunia sebelum dikembangkan menjadi 30 mercu tanda dalam buku ini."
     }
   ],
   "references": [

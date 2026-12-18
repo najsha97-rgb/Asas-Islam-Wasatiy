@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalimat-wasatiyyah-v13-r2';
+const CACHE_NAME = 'kalimat-wasatiyyah-v13-r2-pbi-buku';
 const ASSETS = [
   './',
   './index.html',

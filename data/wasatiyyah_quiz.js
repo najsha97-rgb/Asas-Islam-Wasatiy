@@ -285,7 +285,7 @@ window.WASATIYYAH_QUIZ = [
     id: "q19",
     group: "g2",
     type: "single",
-    question: "Apakah kitab karya Dr. Yūsuf al-Qaraḍāwī yang dirujuk sendiri dalam nota kaki Bab 3(e) hlm. 30 yang mengandungi fasal khas mengenai al-Wasaṭiyyah?",
+    question: "Apakah buku karya Dr. Yūsuf al-Qaraḍāwī yang dirujuk sendiri dalam nota kaki Bab 3(e) hlm. 30 yang mengandungi fasal khas mengenai al-Wasaṭiyyah?",
     options: [
       "Al-Khaṣā’iṣ al-‘Āmmah li al-Islām",
       "Talbīs Iblīs",
@@ -319,7 +319,7 @@ window.WASATIYYAH_QUIZ = [
     id: "q21",
     group: "g3",
     type: "single",
-    question: "Sejak kitab manakah Dr. Yūsuf al-Qaraḍāwī (1960M) menegaskan pendirian menolak kedua-dua kecenderungan silau terhadap pembaratan dan kejumudan taqlid mazhab?",
+    question: "Sejak buku manakah Dr. Yūsuf al-Qaraḍāwī (1960M) menegaskan pendirian menolak kedua-dua kecenderungan silau terhadap pembaratan dan kejumudan taqlid mazhab?",
     options: [
       "Al-Ḥalāl wa al-Ḥarām fī al-Islām",
       "Kalimāt fī al-Wasaṭiyyah",
@@ -327,7 +327,7 @@ window.WASATIYYAH_QUIZ = [
       "Al-Adab al-Mufrad"
     ],
     answer: 0,
-    explanation: "Dalam Bab 4, pengarang menceritakan bagaimana kitabnya al-Ḥalāl wa al-Ḥarām fī al-Islām (1960M) sejak mukadimahnya sudah membentangkan manhaj pertengahan berlandaskan kekuatan dalil.",
+    explanation: "Dalam Bab 4, pengarang menceritakan bagaimana bukunya al-Ḥalāl wa al-Ḥarām fī al-Islām (1960M) sejak mukadimahnya sudah membentangkan manhaj pertengahan berlandaskan kekuatan dalil.",
     refChap: 3,
     refSub: 0
   },

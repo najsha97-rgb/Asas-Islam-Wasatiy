@@ -27,7 +27,7 @@
       pageTitle: 'Asas-asas Islam Wasatiy dan Ciri-cirinya | Prof. Dr. Yūsuf al-Qaraḍāwī',
       heroBadge: 'RISALAH ASAS KE-1 · EDISI DWIBAHASA · CETAKAN KE-3 DĀR AL-SYURŪQ (2011M)',
       cover: './images/cover-book.png',
-      coverAlt: 'Kulit Kitab Kalimāt fī al-Wasaṭiyyah',
+      coverAlt: 'Kulit Buku Kalimāt fī al-Wasaṭiyyah',
       spotlightIcon: ICONS.scale,
       spotlightBtn: '30 Mercu Tanda',
       spotlightTitle: '30 Mercu Tanda al-Wasaṭiyyah & Lapan Fiqh Baharu',
@@ -49,7 +49,7 @@
       pageTitle: 'Wasaṭiyyah Islam dan Sifat Toleransinya | Prof. Dr. Wahbah al-Zuḥaylī',
       heroBadge: 'RISALAH ASAS KE-2 · EDISI DWIBAHASA · FAKULTI SYARIAH, UNIVERSITI DAMSYIK',
       cover: './images/cover-book-05.png',
-      coverAlt: 'Kulit Kitab Wasaṭiyyat al-Islām wa Samāḥatuh',
+      coverAlt: 'Kulit Buku Wasaṭiyyat al-Islām wa Samāḥatuh',
       spotlightIcon: ICONS.compass,
       spotlightBtn: '3 Asas & 13 Horizon',
       spotlightTitle: '3 Asas Hubungan Islam, 13 Horizon & 5 Teras Toleransi',
@@ -851,7 +851,7 @@
     readerShell.innerHTML = `
       <div class="section-banner">
         <h2>${quotes.length} Mutiara Hikmah &amp; Prinsip Teras al-Wasaṭiyyah</h2>
-        <p style="margin:0;color:var(--text-secondary);">Petikan hikmah terpilih dalam bahasa Arab dan Bahasa Melayu daripada kitab <em>${esc(DATA.title)}</em> (${esc(DATA.author)}).</p>
+        <p style="margin:0;color:var(--text-secondary);">Petikan hikmah terpilih dalam bahasa Arab dan Bahasa Melayu daripada buku <em>${esc(DATA.title)}</em> (${esc(DATA.author)}).</p>
       </div>
       <div class="card-grid-2">${html}</div>
     `;
@@ -977,7 +977,7 @@
             <div class="text-ar" dir="rtl" style="font-size:1.22rem;line-height:1.85;">${esc(formatAr(r.text))}</div>
             <p style="margin:0;font-size:0.87rem;color:var(--text-secondary);">${esc(r.meaning)}</p>
             <div>
-              <button class="btn-outline" type="button" data-jump-c="${r.chapIdx}" data-jump-s="${r.subIdx}">Lihat Konteks dalam Kitab →</button>
+              <button class="btn-outline" type="button" data-jump-c="${r.chapIdx}" data-jump-s="${r.subIdx}">Lihat Konteks dalam Buku →</button>
             </div>
           </div>
         `).join('')}
@@ -1010,7 +1010,7 @@
     const book = BOOKS[state.bookId];
     readerShell.innerHTML = `
       <div class="section-banner">
-        <h2>Arkib Dalil, Tokoh Sarjana &amp; Bibliografi Kitab</h2>
+        <h2>Arkib Dalil, Tokoh Sarjana &amp; Bibliografi Buku</h2>
         <p style="margin:0;color:var(--text-secondary);">${esc(book.archiveSubtitle)}</p>
       </div>
       <div class="subtabs-row">
@@ -1142,7 +1142,7 @@
         ${body}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
           <button class="chip-btn" type="button" data-qcheck="${esc(q.id)}">Semak Jawapan</button>
-          <button class="chip-btn" type="button" data-jump-c="${q.refChap}" data-jump-s="${q.refSub}">Rujuk Teks Kitab →</button>
+          <button class="chip-btn" type="button" data-jump-c="${q.refChap}" data-jump-s="${q.refSub}">Rujuk Teks Buku →</button>
         </div>
         ${checked ? `<div class="quiz-explanation"><strong>Huraian:</strong> ${esc(q.explanation)}</div>` : ''}
       </div>`;
